@@ -552,7 +552,12 @@ const adminApi = {
     const items = cids.length ? chk(await sb.from(T('items')).select('*').in('campaign_id', cids).order('scheduled_for', {nullsFirst:false})) : [];
     const iids = items.map(i => i.id);
     const comments = iids.length ? chk(await sb.from(T('comments')).select('*').in('item_id', iids).order('created_at')) : [];
-    return {client, campaigns, items, comments};
+    let drafts = [], run = null;
+    try {
+      drafts = chk(await sb.from(T('agent_drafts')).select('*').eq('client_id', clientId).eq('status', 'pending').order('created_at'));
+      run = chk(await sb.from(T('agent_runs')).select('*').eq('client_id', clientId).order('started_at', {ascending:false}).limit(1))[0] || null;
+    } catch(_){ /* agent tables not set up for this project */ }
+    return {client, campaigns, items, comments, drafts, run};
   },
   async comment(item_id, author, body){
     return chk(await sb.from(T('comments')).insert({item_id, author, body, kind:'comment', from_agency:true}).select().single());
@@ -571,6 +576,8 @@ const adminApi = {
     return chk(await sb.from(T(table)).insert(rest).select().single());
   },
   async remove(table, id){ chk(await sb.from(T(table)).delete().eq('id', id)); },
+  async acceptDraft(id, body){ chk(await sb.rpc('portal_accept_draft', {p_draft:id, p_body:body})); },
+  async rejectDraft(id){ chk(await sb.from(T('agent_drafts')).update({status:'rejected', decided_at:new Date().toISOString()}).eq('id', id)); },
   async upload(file){
     const ext = (file.name.split('.').pop() || 'bin').toLowerCase().replace(/[^a-z0-9]/g,'');
     const path = `${S.clientId}/${uid()}.${ext}`;
@@ -670,6 +677,7 @@ async function refresh(){
   if (S.mode === 'client') data = await clientApi.load();
   else data = await api().load(S.clientId);
   S.client = data.client; S.campaigns = data.campaigns || []; S.items = data.items || []; S.comments = data.comments || [];
+  S.drafts = isAdmin() ? (data.drafts || []) : []; S.agentRun = isAdmin() ? (data.run || null) : null;
   if (!isAdmin()) S.items = S.items.filter(i => i.status !== 'draft');
   if (S.camp !== 'all' && !S.campaigns.some(c => c.id === S.camp)) S.camp = 'all';
 }
@@ -937,6 +945,52 @@ function renderApprovals(){
 }
 
 /* ── manage view (Mad Hat only) ── */
+/* ───────────────────────── marketing agent (admin only) ───────────────────────── */
+const CHANNEL = {linkedin_company:'LinkedIn · company page', linkedin_md:'LinkedIn · MD', linkedin_leader:'LinkedIn · leader', instagram:'Instagram', blog:'Blog', pr:'PR / trade media', email:'Email', other:'Other'};
+const chanLabel = c => CHANNEL[c] || c || '—';
+function agentSectionHtml(){
+  if (!isAdmin()) return '';
+  const ds = (S.drafts || []).slice().sort((a,b) => {
+    const da = S.items.find(i => i.id === a.item_id)?.scheduled_for || '9', db = S.items.find(i => i.id === b.item_id)?.scheduled_for || '9';
+    return da.localeCompare(db);
+  });
+  const run = S.agentRun;
+  if (!ds.length && !run) return '';
+  return `<div class="sec">
+      <div class="sec-head"><h3>Agent drafts to review (${ds.length})</h3></div>
+      ${run ? `<div class="hint" style="margin:-.4rem 0 .8rem;white-space:pre-wrap">Last run ${fmtTime(run.started_at)}${run.summary ? ' — ' + esc(run.summary) : ''}</div>` : ''}
+      ${ds.length ? `<div class="rows">${ds.map(d => { const it = S.items.find(i => i.id === d.item_id); return `<div class="r">
+          <div class="main"><button class="lnk" data-draft="${esc(d.id)}">${esc(d.title)}</button>
+            <div class="sub">${esc(chanLabel(d.channel))}${it ? ` · goes live ${fmtD(it.scheduled_for)} · ${esc(campOf(it.campaign_id).name)}` : ''}${it && it.status === 'draft' ? ' · new idea (hidden from client)' : ''}</div>
+            ${d.open_questions ? `<div class="q"><strong>Needs:</strong> ${esc(d.open_questions)}</div>` : ''}</div>
+          <div class="acts"><button class="btn btn-primary btn-sm" data-draft="${esc(d.id)}">Review</button></div>
+        </div>`; }).join('')}</div>` : '<div class="empty" style="padding:1.2rem">Nothing waiting. The agent drafts again on Monday morning.</div>'}
+    </div>`;
+}
+function reviewDraft(id){
+  const d = (S.drafts || []).find(x => x.id === id); if (!d) return;
+  const it = S.items.find(i => i.id === d.item_id);
+  const srcs = Array.isArray(d.sources) ? d.sources : [];
+  modal(d.title, `
+    <p class="hint" style="margin-bottom:.8rem">${esc(chanLabel(d.channel))}${it ? ` · for “${esc(it.title)}”, goes live ${fmtDLong(it.scheduled_for)}` : ''}</p>
+    ${d.rationale ? `<p class="hint" style="margin-bottom:.8rem"><strong>Why:</strong> ${esc(d.rationale)}</p>` : ''}
+    ${d.open_questions ? `<div class="prop-box" style="margin:.4rem 0 .8rem"><strong>Fill in before sending:</strong> ${esc(d.open_questions)}</div>` : ''}
+    <div class="field"><label>Copy (edit freely; this is what ${esc(S.client?.name || 'the client')} will see)</label>
+      <textarea name="body" required rows="16" style="width:100%;font:inherit;font-size:.92rem;line-height:1.5">${esc(d.body)}</textarea></div>
+    ${srcs.length ? `<p class="hint" style="margin-top:.6rem"><strong>Sources:</strong> ${srcs.map(s => { const u = safeUrl(s.url || s); return u ? `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(s.title || u)}</a>` : ''; }).join(' · ')}</p>` : ''}`, {
+    submitLabel: 'Accept & send to client',
+    deleteLabel: 'Reject',
+    onSubmit: async fd => {
+      const body = val(fd, 'body');
+      if (/\[NEEDS[^\]]*\]/i.test(body)) throw new Error('Replace the [NEEDS …] placeholders before sending.');
+      await adminApi.acceptDraft(d.id, body);
+      if (it) await api().note(it.id, 'Copy ready for review.');
+      await refresh(); render(); toast('Sent to the client for review');
+    },
+    onDelete: async () => { await adminApi.rejectDraft(d.id); await refresh(); render(); toast('Draft rejected'); }
+  });
+}
+
 function renderManage(){
   const view = $('#view');
   const clientName = S.client?.name || 'the client';
@@ -961,6 +1015,8 @@ function renderManage(){
         <button class="btn btn-dark" id="mPreview">View as client</button>
       </div>
     </div>
+
+    ${agentSectionHtml()}
 
     <div class="sec">
       <div class="sec-head"><h3>Date changes to confirm (${props.length})</h3></div>
@@ -1015,6 +1071,7 @@ function renderManage(){
 
   const guard = fn => async e => { const b = e.currentTarget; b.disabled = true; try { await fn(); } catch(err){ toast(errMsg(err)); b.disabled = false; } };
   view.querySelectorAll('[data-open]').forEach(b => b.onclick = () => openDrawer(b.dataset.open));
+  view.querySelectorAll('[data-draft]').forEach(b => b.onclick = () => reviewDraft(b.dataset.draft));
   view.querySelectorAll('[data-edit]').forEach(b => b.onclick = () => itemForm(itemOf(b.dataset.edit)));
   view.querySelectorAll('[data-editcamp]').forEach(b => b.onclick = () => campaignForm(S.campaigns.find(c => c.id === b.dataset.editcamp)));
   view.querySelectorAll('[data-accept]').forEach(b => b.onclick = guard(async () => { await adminResolve(itemOf(b.dataset.accept), true); await refresh(); render(); toast('New date accepted'); }));
@@ -1296,6 +1353,10 @@ function renderDrawer(){
         ${!isAdmin() && it.status !== 'published' ? `<div class="suggest"><label for="propDate">Suggest a different go-live date</label>
             <input type="date" id="propDate" value="${esc(it.proposed_date || it.scheduled_for || '')}"><button class="btn btn-sm" id="propSend">Suggest</button></div>` : ''}
         ${it.description ? `<div class="desc" style="margin-top:1rem">${esc(it.description)}</div>` : ''}
+        ${it.copy ? `<div style="margin-top:1rem;padding:1rem;border:1px solid var(--border);border-radius:10px;background:var(--white)">
+            <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.5rem"><strong style="font-size:.85rem">Copy${it.channel ? ' · ' + esc(chanLabel(it.channel)) : ''}</strong><span class="grow" style="flex:1"></span><button class="btn btn-sm" id="drCopy">Copy text</button></div>
+            <div class="desc">${esc(it.copy)}</div></div>` : ''}
+        ${isAdmin() ? (S.drafts || []).filter(x => x.item_id === it.id).map(x => `<div class="prop-box"><strong>Agent draft ready:</strong> ${esc(x.title)}<div class="row"><button class="btn btn-primary btn-sm" data-drdraft="${esc(x.id)}">Review draft</button></div></div>`).join('') : ''}
         ${link ? `<div class="open-link"><a class="btn btn-dark" href="${esc(link)}" target="_blank" rel="noopener">Open file ↗</a></div>` : ''}
         ${S._older || ''}
         ${isAdmin() ? `<div class="dr-admin">
@@ -1331,6 +1392,8 @@ function renderDrawer(){
   dr.classList.add('open'); dr.setAttribute('aria-hidden','false'); $('#scrim').classList.add('open');
   const th = dr.querySelector('.dr-body'); th.scrollTop = th.scrollHeight > 900 && msgs.length > 3 ? th.scrollHeight : 0;
   $('#drClose').onclick = closeDrawer;
+  if ($('#drCopy')) $('#drCopy').onclick = async () => { try { await navigator.clipboard.writeText(it.copy); toast('Copied'); } catch(_){ toast('Could not copy. Select the text instead.'); } };
+  dr.querySelectorAll('[data-drdraft]').forEach(b => b.onclick = () => reviewDraft(b.dataset.drdraft));
 
   const author = () => {
     if (isAdmin()) return CFG.agencyName;
@@ -1404,12 +1467,12 @@ function renderDrawer(){
 }
 
 /* ───────────────────────── admin forms ───────────────────────── */
-function modal(title, bodyHtml, {onSubmit, onDelete, submitLabel='Save'} = {}){
+function modal(title, bodyHtml, {onSubmit, onDelete, submitLabel='Save', deleteLabel='Delete'} = {}){
   const wrap = document.createElement('div'); wrap.className = 'modal-wrap';
   wrap.innerHTML = `<form class="modal" novalidate><h3>${esc(title)}</h3>${bodyHtml}
     <div class="err" data-err></div>
     <div class="modal-actions">
-      ${onDelete ? '<button type="button" class="btn btn-danger left" data-del>Delete</button>' : ''}
+      ${onDelete ? `<button type="button" class="btn btn-danger left" data-del>${esc(deleteLabel)}</button>` : ''}
       <button type="button" class="btn" data-cancel>Cancel</button>
       ${onSubmit ? `<button class="btn btn-primary" data-submit>${esc(submitLabel)}</button>` : ''}
     </div></form>`;
@@ -1421,7 +1484,7 @@ function modal(title, bodyHtml, {onSubmit, onDelete, submitLabel='Save'} = {}){
   let armed = false;
   if (onDelete) form.querySelector('[data-del]').onclick = async e => {
     const b = e.currentTarget;
-    if (!armed){ armed = true; b.textContent = 'Click again to delete'; return; }
+    if (!armed){ armed = true; b.textContent = 'Click again to ' + deleteLabel.toLowerCase(); return; }
     try { await onDelete(); close(); } catch(err){ form.querySelector('[data-err]').textContent = errMsg(err); }
   };
   form.onsubmit = async e => {
