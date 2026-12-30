@@ -1,11 +1,455 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8">
-<title>Aitahub learning prototype</title>
-<meta name="description" content="Aitahub is a platform for learning AI skills by doing. Explore the clickable prototype.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500&family=Figtree:wght@400;500;600&family=Poppins:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="app.css"></head>
-<body><a class="skip" href="#main" data-a="skip">Skip to content</a>
-<header id="top"></header><main id="main" tabindex="-1"></main><aside id="coach"></aside><div id="live" aria-live="polite" class="sr"></div>
-<script src="data.js"></script><script src="engine.js"></script><script src="sim.js"></script><script src="art.js"></script><script src="app.js"></script><script src="hub.js"></script><script src="lab.js"></script><script src="screens.js"></script><script src="ds-data.js"></script><script src="ds-course.js"></script><script src="ds.js"></script><script src="canvas.js"></script><script src="mission.js"></script><script>start()</script>
-</body></html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Data Science: 3-Week Applied Course — aitahub</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#171B18; --paper:#FAFAF8; --panel:#FFFFFF; --line:#E9E6DF; --muted:#6B7069;
+    --red:#EB4757; --indigo:#5F49E7; --amber:#EB9439;
+    --g-yellow:#FFC93C; --g-orange:#FB9A3C; --g-pink:#F2495A; --g-purple:#8E2FB0; --hub-pink:#FB6E82;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Poppins',sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+  a{color:inherit}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 56px}
+
+  /* Header */
+  header{display:flex;align-items:center;justify-content:space-between;padding:20px 56px;border-bottom:1px solid var(--line);background:var(--panel);position:sticky;top:0;z-index:20}
+  header .logo{height:26px}
+  nav{display:flex;gap:30px;align-items:center}
+  nav a{font-size:14px;font-weight:500;color:var(--muted);text-decoration:none}
+  nav a:hover{color:var(--ink)}
+  .nav-cta{background:var(--ink);color:#fff!important;padding:10px 22px;border-radius:8px;font-weight:600}
+
+  /* Hero */
+  .hero{position:relative;padding:92px 0 72px;overflow:hidden}
+  .hero .wrap{position:relative}
+  .bars{position:absolute;top:-20px;right:56px;width:190px;height:270px}
+  .bar{position:absolute;width:44px;border-radius:16px}
+  .b1{height:130px;background:linear-gradient(180deg,var(--g-yellow),var(--g-orange));top:0;left:70px;transform:rotate(24deg)}
+  .b2{height:150px;background:linear-gradient(180deg,var(--g-orange),var(--g-pink));top:60px;left:0;transform:rotate(-18deg)}
+  .b3{height:110px;background:linear-gradient(180deg,var(--g-pink),var(--g-purple));top:160px;left:100px;transform:rotate(8deg)}
+  .dots3{display:flex;gap:9px;margin-bottom:22px}
+  .dots3 span{width:9px;height:9px;border-radius:50%}
+  .dots3 span:nth-child(1){background:var(--red)}
+  .dots3 span:nth-child(2){background:var(--indigo)}
+  .dots3 span:nth-child(3){background:var(--amber)}
+  .hero h1{font-size:50px;font-weight:700;line-height:1.12;max-width:660px;letter-spacing:-.01em;position:relative}
+  .hero .sub{margin-top:20px;font-size:17px;color:var(--muted);max-width:540px;position:relative}
+  .hero-actions{margin-top:32px;display:flex;gap:18px;align-items:center;position:relative;flex-wrap:wrap}
+  .btn{background:linear-gradient(90deg,var(--g-orange),var(--g-pink));color:#fff;font-weight:600;font-size:15px;padding:14px 28px;border-radius:9px;text-decoration:none;display:inline-block}
+  .btn-ghost{font-weight:500;font-size:15px;text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+  .stats{margin-top:46px;display:flex;gap:44px;flex-wrap:wrap;position:relative}
+  .stats div{font-size:13px;color:var(--muted)}
+  .stats b{display:block;font-size:22px;color:var(--ink);font-weight:700}
+
+  .tag{font-size:12.5px;font-weight:600;display:block;margin-bottom:10px}
+  h2.title{font-size:32px;font-weight:700;line-height:1.2}
+  .lede{font-size:15px;color:var(--muted);max-width:520px;margin-top:12px}
+
+  /* Rhythm */
+  .rhythm{padding:30px 0 80px}
+  .rhythm-box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:40px 44px}
+  .rhythm-head{display:flex;justify-content:space-between;align-items:flex-end;gap:30px;margin-bottom:34px;flex-wrap:wrap}
+  .rhythm-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:0;position:relative}
+  .rhythm-steps::before{content:"";position:absolute;top:13px;left:10%;right:10%;height:2px;background:var(--line)}
+  .rstep{position:relative;text-align:center;padding:0 10px}
+  .rstep .d{width:28px;height:28px;border-radius:50%;margin:0 auto 14px;position:relative;z-index:1;border:4px solid var(--panel)}
+  .rstep h4{font-size:14px;font-weight:600}
+  .rstep p{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .c-theory{background:var(--indigo)}
+  .c-skill{background:var(--amber)}
+  .c-sandbox{background:var(--red)}
+  .c-case{background:linear-gradient(135deg,var(--g-orange),var(--g-pink))}
+  .c-synth{background:linear-gradient(135deg,var(--g-pink),var(--g-purple))}
+
+  /* Ramp */
+  .ramp{margin-top:38px;padding-top:30px;border-top:1px solid var(--line);display:grid;grid-template-columns:240px 1fr;gap:34px;align-items:end}
+  .ramp h4{font-size:14px;font-weight:600}
+  .ramp p{font-size:12.5px;color:var(--muted);margin-top:4px}
+  .ramp-bars{display:flex;align-items:flex-end;gap:6px;height:84px}
+  .ramp-bars i{flex:1;border-radius:5px 5px 2px 2px;background:linear-gradient(180deg,var(--g-orange),var(--g-pink))}
+  .ramp-bars i.gap{flex:0 0 14px;background:none}
+  .ramp-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-top:8px;grid-column:2}
+
+  /* Readiness */
+  .ready{padding:0 0 80px}
+  .ready-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:38px 44px;display:grid;grid-template-columns:280px 1fr;gap:40px}
+  .ready-card h2{font-size:22px;font-weight:700;line-height:1.3}
+  .req{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:18px 32px}
+  .req li{display:flex;gap:12px;font-size:14px;color:var(--muted)}
+  .req .m{width:20px;height:20px;border-radius:50%;background:var(--amber);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center}
+  .req .m::after{content:"";width:6px;height:6px;border-radius:50%;background:#fff}
+  .req strong{color:var(--ink);font-weight:600}
+
+  /* Datasets */
+  .data{padding:0 0 90px}
+  .ds-grid{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-top:34px}
+  .ds{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:30px 32px;position:relative;overflow:hidden}
+  .ds .dot{width:14px;height:14px;border-radius:50%;margin-bottom:16px}
+  .ds h3{font-size:18px;font-weight:700;margin-bottom:6px}
+  .ds p{font-size:14px;color:var(--muted);margin-bottom:16px}
+  .ds .used{margin-top:auto;padding-top:14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+  .ds .used b{color:var(--ink);font-weight:600}
+  .cross{margin-top:22px;font-size:14px;color:var(--muted);max-width:720px}
+  .cross b{color:var(--ink)}
+
+  /* Weeks */
+  .weeks{padding:0 0 40px}
+  .weeknav{position:sticky;top:73px;z-index:10;background:rgba(250,250,248,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);margin-bottom:56px}
+  .weeknav .wrap{display:flex;gap:10px;padding-top:14px;padding-bottom:14px;align-items:center;flex-wrap:wrap}
+  .weeknav span{font-size:12.5px;font-weight:600;color:var(--muted);margin-right:8px}
+  .weeknav a{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:500;text-decoration:none;padding:7px 16px;border-radius:30px;border:1px solid var(--line);background:var(--panel)}
+  .weeknav a i{width:9px;height:9px;border-radius:50%}
+  .weeknav a:hover{border-color:var(--ink)}
+
+  .week{padding-bottom:84px;scroll-margin-top:140px}
+  .week-head{display:grid;grid-template-columns:auto 1fr;gap:26px;align-items:center;margin-bottom:44px}
+  .week-num{width:84px;height:84px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+  .week-num small{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;opacity:.9}
+  .week-num b{font-size:30px;font-weight:700;line-height:1}
+  .w1 .week-num{background:var(--red)} .w2 .week-num{background:var(--indigo)} .w3 .week-num{background:var(--amber)}
+  .week-head h2{font-size:28px;font-weight:700}
+  .week-head p{font-size:14.5px;color:var(--muted);max-width:620px;margin-top:6px}
+  .week-head .ds-chip{display:inline-flex;align-items:center;gap:8px;margin-top:12px;font-size:12px;font-weight:500;padding:5px 12px;border-radius:20px;background:var(--panel);border:1px solid var(--line)}
+  .ds-chip i{width:8px;height:8px;border-radius:50%}
+
+  .trail{position:relative}
+  .trail::before{content:"";position:absolute;left:29px;top:14px;bottom:14px;width:2px;background:var(--line)}
+  .sess{position:relative;display:grid;grid-template-columns:60px 1fr;gap:28px;padding-bottom:26px}
+  .sess:last-child{padding-bottom:0}
+  .sdot{position:relative;z-index:1;width:60px;height:60px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;color:#fff;border:5px solid var(--paper)}
+  .w1 .sdot{background:var(--red)} .w2 .sdot{background:var(--indigo)} .w3 .sdot{background:var(--amber)}
+  .sdot.final{background:linear-gradient(135deg,var(--g-pink),var(--g-purple))!important}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px 30px}
+  .card-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px;flex-wrap:wrap}
+  .badge{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;padding:5px 13px 5px 10px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+  .badge i{width:9px;height:9px;border-radius:50%}
+  .sid{font-size:12px;font-weight:600;color:var(--muted)}
+  .card h3{font-size:18px;font-weight:700;margin-bottom:8px}
+  .card p{font-size:14.5px;color:var(--muted);max-width:660px}
+  .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .tags span{font-size:12px;font-weight:500;padding:4px 12px;border-radius:20px;background:var(--paper);border:1px solid var(--line)}
+  .out{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted)}
+  .out b{color:var(--ink);font-weight:600}
+  .card.final{background:linear-gradient(135deg,#1E1420,#171B18);border:none;color:#fff}
+  .card.final p{color:#C9C4CF}
+  .card.final .sid{color:var(--hub-pink)}
+  .card.final .badge{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.16);color:#fff}
+  .card.final .tags span{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.14);color:#fff}
+  .card.final .out{border-top-color:rgba(255,255,255,.14);color:#C9C4CF}
+  .card.final .out b{color:#fff}
+
+  /* CTA */
+  .cta{padding:30px 0 90px}
+  .cta-box{background:linear-gradient(120deg,var(--g-yellow),var(--g-orange) 40%,var(--g-pink) 70%,var(--g-purple));border-radius:18px;padding:52px 56px;display:flex;justify-content:space-between;align-items:center;gap:30px;color:#fff;flex-wrap:wrap}
+  .cta-box h2{font-size:28px;font-weight:700;max-width:440px}
+  .cta-box .btn{background:var(--ink)}
+  footer{border-top:1px solid var(--line);padding:28px 56px;display:flex;justify-content:space-between;font-size:13px;color:var(--muted);flex-wrap:wrap;gap:8px}
+
+  @media(max-width:860px){
+    .wrap{padding:0 24px} header{padding:16px 24px} footer{padding:24px}
+    nav a:not(.nav-cta){display:none}
+    .hero h1{font-size:34px} .bars{display:none}
+    .rhythm-box,.ready-card{padding:28px 24px}
+    .rhythm-steps{grid-template-columns:1fr;gap:20px}
+    .rhythm-steps::before{display:none}
+    .rstep{display:grid;grid-template-columns:28px 1fr;gap:14px;text-align:left;padding:0}
+    .rstep .d{margin:0}
+    .ramp{grid-template-columns:1fr} .ramp-labels{grid-column:1}
+    .ready-card{grid-template-columns:1fr} .req{grid-template-columns:1fr}
+    .ds-grid{grid-template-columns:1fr}
+    .week-head{grid-template-columns:1fr;gap:16px}
+    .sess{grid-template-columns:44px 1fr;gap:14px}
+    .sdot{width:44px;height:44px;font-size:11px;border-width:4px}
+    .trail::before{left:21px}
+    .card{padding:22px 20px}
+    .weeknav{top:61px}
+    .cta-box{padding:36px 28px}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <img class="logo" src="data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjwhRE9DVFlQRSBzdmcgUFVCTElDICItLy9XM0MvL0RURCBTVkcgMS4xLy9FTiIgImh0dHA6Ly93d3cudzMub3JnL0dyYXBoaWNzL1NWRy8xLjEvRFREL3N2ZzExLmR0ZCI+Cjxzdmcgd2lkdGg9IjEwMCUiIGhlaWdodD0iMTAwJSIgdmlld0JveD0iMCAwIDE0NTMgMzYzIiB2ZXJzaW9uPSIxLjEiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIgeG1sbnM6eGxpbms9Imh0dHA6Ly93d3cudzMub3JnLzE5OTkveGxpbmsiIHhtbDpzcGFjZT0icHJlc2VydmUiIHhtbG5zOnNlcmlmPSJodHRwOi8vd3d3LnNlcmlmLmNvbS8iIHN0eWxlPSJmaWxsLXJ1bGU6ZXZlbm9kZDtjbGlwLXJ1bGU6ZXZlbm9kZDtzdHJva2UtbGluZWpvaW46cm91bmQ7c3Ryb2tlLW1pdGVybGltaXQ6MjsiPgogICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsMSwtMzk0LjMxMiwtNDg3LjMzKSI+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoNC4xNjY2NywwLDAsNC4xNjY2NywwLC0zNTQxLjEyKSI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0yMzkuMzQsMTAyNi40NEwyNDAuODA3LDEwMzUuMjJMMjQwLjI4MiwxMDM2LjE3QzIzOC40LDEwMzcuMjEgMjM2LjIwMywxMDM3Ljg0IDIzNC4wMDcsMTAzNy44NEMyMzIuMzM1LDEwMzcuODQgMjMwLjc2NCwxMDM3LjUzIDIyOS4zMDEsMTAzNi43OUMyMjcuODM2LDEwMzYuMDYgMjI2LjY4NSwxMDM0LjkxIDIyNS45NTMsMTAzMy41NUMyMTkuMzY2LDEwMzkuNjIgMjA5LjExNSwxMDM5LjIgMjAyLjk0NSwxMDMyLjgyQzIwMS4zNzUsMTAzMS4xNCAyMDAuMjI3LDEwMjkuMjUgMTk5LjQ5MiwxMDI3LjE2QzE5Ny44MjIsMTAyMi42NyAxOTcuODIyLDEwMTcuODUgMTk5LjQ5MiwxMDEzLjM1QzIwMC4yMjcsMTAxMS4yNSAyMDEuNDgsMTAwOS4zNyAyMDIuOTQ1LDEwMDcuNjlDMjA5LjAxMSwxMDAxLjMxIDIxOS4wNTEsMTAwMC44OSAyMjUuNzQ0LDEwMDYuNzVMMjI1Ljc0NCwxMDAzLjQxTDIzNi4yMDMsMTAwMy40MUwyMzYuMjAzLDEwMjQuMTNDMjM2LjIwMywxMDI0LjY2IDIzNi4zMDgsMTAyNS4yOSAyMzYuNjIzLDEwMjUuNjlDMjM2LjgzLDEwMjYuMDIgMjM3LjI1LDEwMjYuMjIgMjM3LjY2OCwxMDI2LjIyQzIzNy45ODIsMTAyNi4yMiAyMzguNCwxMDI2LjExIDIzOC42MDksMTAyNS45TDIzOS4zNCwxMDI2LjQ0Wk0yMTcuNTg2LDEwMjYuNzRDMjE5LjI2MSwxMDI2Ljc0IDIyMC44MjksMTAyNi4xMSAyMjEuODc0LDEwMjQuODdDMjI0LjE3NiwxMDIyLjE0IDIyNC4xNzYsMTAxOC4xNiAyMjEuODc0LDEwMTUuNTVDMjE5LjU3NSwxMDEzLjE0IDIxNS43MDMsMTAxMy4wMyAyMTMuMjk4LDEwMTUuNDRMMjEzLjE5NSwxMDE1LjU1QzIxMC44OTIsMTAxOC4yNyAyMTAuODkyLDEwMjIuMjUgMjEzLjE5NSwxMDI0Ljg3QzIxNC40NSwxMDI2LjExIDIxNi4wMTgsMTAyNi43NCAyMTcuNTg2LDEwMjYuNzRaIiBzdHlsZT0iZmlsbDpyZ2IoMjAsMjUsMjApO2ZpbGwtcnVsZTpub256ZXJvOyIvPgogICAgICAgIDwvZz4KICAgICAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCg0LjE2NjY3LDAsMCw0LjE2NjY3LDAsLTM1NDQuMDQpIj4KICAgICAgICAgICAgPHBhdGggZD0iTTI1NS4yNTQsMTAzNy43N0MyNTIuMzI0LDEwMzcuOTggMjQ5LjM5NiwxMDM2LjgyIDI0Ny4zMDUsMTAzNC43M0MyNDUuNDIyLDEwMzIuNzQgMjQ0LjQ4LDEwMjkuODIgMjQ0LjQ4LDEwMjYuMDVMMjQ0LjQ4LDEwMDMuMjNMMjU3LjY1OSwxMDAzLjIzTDI1Ny42NTksMTAyNC4wNkMyNTcuNjU5LDEwMjQuNTggMjU3Ljc2NCwxMDI1LjIxIDI1OC4wNzcsMTAyNS42M0MyNTguMjg2LDEwMjYuMDUgMjU4LjgwOSwxMDI2LjI2IDI1OS4yMjcsMTAyNi4xNUMyNTkuNTQyLDEwMjYuMTUgMjU5Ljg1NCwxMDI2LjA1IDI2MC4wNjUsMTAyNS44NEwyNjAuOTAxLDEwMjYuMzZMMjYyLjM2NSwxMDM1LjE1TDI2MS44NDMsMTAzNi4wOUMyNTkuODU0LDEwMzcuMTQgMjU3LjU1NSwxMDM3Ljc3IDI1NS4yNTQsMTAzNy43N1oiIHN0eWxlPSJmaWxsOnJnYigyMCwyNSwyMCk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDQuMTY2NjcsMCwwLDQuMTY2NjcsMCwtMzU5MC43MSkiPgogICAgICAgICAgICA8cGF0aCBkPSJNMjg5LjQ1MiwxMDM3LjI1TDI5My4wMSwxMDQ1LjA5TDI5Mi42OTUsMTA0Ni4wM0MyOTEuMzM2LDEwNDYuOTggMjg5Ljg3MywxMDQ3LjcxIDI4OC4zMDQsMTA0OC4xM0MyODYuNjI4LDEwNDguNjUgMjg0Ljk1NiwxMDQ4Ljg2IDI4My4yODIsMTA0OC44NkMyODAuNzcxLDEwNDguODYgMjc4LjI2NCwxMDQ4LjM0IDI3NS45NiwxMDQ3LjA4QzI3My44NywxMDQ1LjkzIDI3Mi4xOTYsMTA0NC4yNSAyNzEuMDQ2LDEwNDIuMjZDMjY5Ljc4OSwxMDQwLjA4IDI2OS4yNjcsMTAzNy40NiAyNjkuMjY3LDEwMzQuOTRMMjY5LjI2NywxMDIzLjg0TDI2My4zMDYsMTAyMy44NEwyNjMuMzA2LDEwMTQuNDNMMjY5LjI2NywxMDE0LjQzTDI2OS4yNjcsMTAwNUwyODEuMjk1LDEwMDMuNTVMMjgyLjM0MiwxMDA0LjE2TDI4Mi4zNDIsMTAxNC40M0wyOTEuODU3LDEwMTQuNDNMMjkxLjg1NywxMDIzLjg0TDI4Mi4zNDIsMTAyMy44NEwyODIuMzQyLDEwMzMuMzdDMjgyLjIzNywxMDM0LjUyIDI4Mi42NTUsMTAzNS42OCAyODMuMjgyLDEwMzYuNjJDMjgzLjkxMSwxMDM3LjM1IDI4NC43NDcsMTAzNy43NyAyODUuNjg4LDEwMzcuNzdDMjg2LjczMywxMDM3Ljc3IDI4Ny43NzksMTAzNy4zNSAyODguNjE2LDEwMzYuNzJMMjg5LjQ1MiwxMDM3LjI1WiIgc3R5bGU9ImZpbGw6cmdiKDIwLDI1LDIwKTtmaWxsLXJ1bGU6bm9uemVybzsiLz4KICAgICAgICA8L2c+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoNC4xNjY2NywwLDAsNC4xNjY2NywwLC0zNTQ3LjU0KSI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0zMzYuMDk5LDEwMjcuMkwzMzcuNTYyLDEwMzUuOTlMMzM3LjA0LDEwMzYuOTNDMzM1LjE1NywxMDM3Ljk4IDMzMi45NjIsMTAzOC42MSAzMzAuNzY2LDEwMzguNjFDMzI5LjA5MiwxMDM4LjYxIDMyNy41MjMsMTAzOC4yOSAzMjYuMDU4LDEwMzcuNTZDMzI0LjY5OCwxMDM2LjgzIDMyMy41NSwxMDM1LjY3IDMyMi43MTIsMTAzNC4zMUMzMTYuMTIzLDEwNDAuMzkgMzA1Ljg3MywxMDM5Ljk3IDI5OS43MDIsMTAzMy41OEMyOTguMTM0LDEwMzEuOSAyOTYuOTgzLDEwMzAuMDMgMjk2LjI1MSwxMDI3LjkzQzI5NC41NzgsMTAyMy40MyAyOTQuNTc4LDEwMTguNjEgMjk2LjI1MSwxMDE0LjExQzI5Ni45ODMsMTAxMi4wMyAyOTguMjM5LDEwMTAuMTQgMjk5LjcwMiwxMDA4LjQ3QzMwNS43NjgsMTAwMi4wOCAzMTUuODA5LDEwMDEuNjYgMzIyLjUwMywxMDA3LjUyTDMyMi41MDMsMTAwNC4xN0wzMzIuOTYyLDEwMDQuMTdMMzMyLjk2MiwxMDI0LjlDMzMyLjk2MiwxMDI1LjQyIDMzMy4wNjcsMTAyNi4wNSAzMzMuMzgsMTAyNi40N0MzMzMuNTg5LDEwMjYuNzggMzM0LjAwOSwxMDI2Ljk5IDMzNC40MjUsMTAyNi45OUMzMzQuNzQsMTAyNi45OSAzMzUuMTU3LDEwMjYuODkgMzM1LjM2OCwxMDI2LjY4TDMzNi4wOTksMTAyNy4yWk0zMTQuNDQ5LDEwMjcuNTJDMzE2LjEyMywxMDI3LjUyIDMxNy42OTIsMTAyNi44OSAzMTguNzM5LDEwMjUuNjNDMzIxLjA0LDEwMjIuOTEgMzIxLjA0LDEwMTguOTMgMzE4LjczOSwxMDE2LjMxQzMxNi40MzcsMTAxMy45IDMxMi41NjYsMTAxMy44IDMxMC4xNjEsMTAxNi4yMUwzMTAuMDU4LDEwMTYuMzFDMzA3Ljc1NCwxMDE5LjAzIDMwNy43NTQsMTAyMy4wMSAzMTAuMDU4LDEwMjUuNjNDMzExLjIwNiwxMDI2Ljg5IDMxMi44ODEsMTAyNy41MiAzMTQuNDQ5LDEwMjcuNTJaIiBzdHlsZT0iZmlsbDpyZ2IoMjAsMjUsMjApO2ZpbGwtcnVsZTpub256ZXJvOyIvPgogICAgICAgIDwvZz4KICAgICAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCg0LjE2NjY3LDAsMCw0LjE2NjY3LDAsLTM1OTguNTQpIj4KICAgICAgICAgICAgPHBhdGggZD0iTTQwMS4zNjMsMTAzOS40NEw0MDAuNTI1LDEwMzguOTJDNDAwLjMxNiwxMDM5LjEzIDQwMC4wMDEsMTAzOS4yMyAzOTkuNjg5LDEwMzkuMjNDMzk5LjI2OSwxMDM5LjIzIDM5OC44NTMsMTAzOS4wMiAzOTguNTM5LDEwMzguNzFDMzk4LjIyNCwxMDM4LjE4IDM5OC4xMTgsMTAzNy42NiAzOTguMTE4LDEwMzcuMTRMMzk4LjExOCwxMDE2LjMxTDM4NC45NDEsMTAxNi4zMUwzODQuOTQxLDEwMzUuMTVDMzg0Ljk0MSwxMDM2LjMgMzg0LjYyNiwxMDM3LjQ1IDM4My43OSwxMDM4LjM5QzM4Mi4yMjEsMTA0MC4wNyAzNzkuNTA0LDEwNDAuMDcgMzc3LjgzMSwxMDM4LjVMMzc3LjcyNSwxMDM4LjM5QzM3Ny4yMDEsMTAzNy43NyAzNzYuODg5LDEwMzcuMDMgMzc2Ljc4NSwxMDM2LjJMMzc2Ljc4NSwxMDMwLjIzQzM3Ni43ODUsMTAyOS4yOCAzNzYuNjc5LDEwMjguMzQgMzc2LjY3OSwxMDI3LjVMMzc2LjY3OSwxMDI2LjQ3QzM3Ni42NzksMTAyMS42NSAzNzUuMDA1LDEwMTguNjEgMzcyLjA3NywxMDE2LjczQzM2Ni42MzksMTAxMy4xNyAzNTguNzk0LDEwMTUuNjggMzU0LjgyLDEwMTYuOTRMMzU0LjgyLDEwMTQuMTFDMzU0LjgyLDEwMTAuMzQgMzUzLjg3OSwxMDA3LjYzIDM1MS45OTYsMTAwNS43NEMzNTAuMTEzLDEwMDMuODYgMzQ3LjUsMTAwMy4wMiAzNDQuMTUzLDEwMDMuMDJDMzQxLjg1MSwxMDAzLjAyIDMzOS42NTYsMTAwMy41NCAzMzcuNjY4LDEwMDQuNjlMMzM3LjE0NiwxMDA1LjY0TDMzOC42MDksMTAxNC40MkwzMzkuNDQ1LDEwMTQuOTVDMzM5LjY1NiwxMDE0Ljc0IDM0MC4wNzQsMTAxNC42MyAzNDAuMzg3LDEwMTQuNjNDMzQwLjgwNSwxMDE0LjYzIDM0MS4yMjUsMTAxNC44NCAzNDEuNDMzLDEwMTUuMTZDMzQxLjc0OCwxMDE1LjY4IDM0MS44NTEsMTAxNi4yIDM0MS44NTEsMTAxNi43M0wzNDEuODUxLDEwNDkuOUwzNTQuOTI2LDEwNDkuOUwzNTQuOTI2LDEwMzEuMjdDMzU0LjkyNiwxMDMwLjAyIDM1NS4zNDIsMTAyOC44NyAzNTYuMDc1LDEwMjcuOTJDMzU3Ljg1NCwxMDI2LjE0IDM2MC43ODIsMTAyNi4xNCAzNjIuNTYsMTAyNy45MkMzNjMuMDgyLDEwMjguNTUgMzYzLjUwMSwxMDI5LjM5IDM2My42MDUsMTAzMC4yM0wzNjMuNzEsMTAzOS43NkMzNjMuNjA1LDEwNDUuNzIgMzY4LjMxMSwxMDUwLjY0IDM3NC4yNzUsMTA1MC43NEMzODMuODk1LDEwNTEuMjcgMzg4LjQ5NywxMDQ3LjE4IDM4OC40OTcsMTA0Ny4xOEMzODkuMzM0LDEwNDguMzMgMzkwLjQ4NSwxMDQ5LjE3IDM5MS43NCwxMDQ5LjhDMzkzLjEsMTA1MC40MyAzOTQuNDYsMTA1MC43NCAzOTUuOTIzLDEwNTAuNzRDMzk4LjIyNCwxMDUwLjc0IDQwMC40MjIsMTA1MC4yMiA0MDIuNDA2LDEwNDkuMDdMNDAyLjkzLDEwNDguMTJMNDAxLjM2MywxMDM5LjQ0WiIgc3R5bGU9ImZpbGw6cmdiKDI1MCw5MCwxMjApO2ZpbGwtcnVsZTpub256ZXJvOyIvPgogICAgICAgIDwvZz4KICAgICAgICA8ZyB0cmFuc2Zvcm09Im1hdHJpeCg0LjE2NjY3LDAsMCw0LjE2NjY3LDAsLTM1OTkuODcpIj4KICAgICAgICAgICAgPHBhdGggZD0iTTQyNi41NjgsMTAxNS44OUM0MzEuMDY2LDEwMTUuODkgNDM1LjM1MywxMDE3Ljc4IDQzOC40OSwxMDIxLjAzQzQ0MC4wNTksMTAyMi43IDQ0MS4yMSwxMDI0LjU5IDQ0MS45NDIsMTAyNi42N0M0NDIuNzgsMTAyOC44NyA0NDMuMTk4LDEwMzEuMTcgNDQzLjE5OCwxMDMzLjU4QzQ0My4xOTgsMTAzNS40NyA0NDIuODgzLDEwMzcuNDYgNDQyLjM2LDEwMzkuMjRDNDQxLjczMywxMDQxLjQ0IDQ0MC42ODYsMTA0My40MyA0MzkuMjIzLDEwNDUuMkM0MzcuNzU4LDEwNDcuMTkgNDM1Ljc3MSwxMDQ4Ljc2IDQzMy40NywxMDQ5LjdDNDMxLjI3NCwxMDUwLjY0IDQyOC45NzMsMTA1MS4xNyA0MjYuNTY4LDEwNTEuMjdDNDI0LjU4LDEwNTEuMjcgNDIyLjQ5LDEwNTAuODUgNDIwLjYwNywxMDUwLjEyQzQxOC43MjQsMTA0OS4zOSA0MTcuMDUxLDEwNDguMzQgNDE1LjU4NiwxMDQ3LjA4TDQxNS41ODYsMTA1MC4zM0w0MDQuODEzLDEwNTAuMzNMNDA0LjgxMywxMDE3LjE1QzQwNC44MTMsMTAxNi42MyA0MDQuNzEsMTAxNiA0MDQuMzk1LDEwMTUuNThDNDAzLjk3NywxMDE0Ljk1IDQwMy4wMzUsMTAxNC44NSA0MDIuNTEyLDEwMTUuMjdDNDAyLjUxMiwxMDE1LjI3IDQwMi40MDYsMTAxNS4yNyA0MDIuNDA2LDEwMTUuMzdMNDAxLjU3LDEwMTQuODVMNDAwLjIxMSwxMDA2LjA2TDQwMC43MzQsMTAwNS4xMkM0MDIuNzIxLDEwMDMuOTcgNDA1LjAyMiwxMDAzLjM0IDQwNy40MjksMTAwMy40NEM0MTAuODgsMTAwMy40NCA0MTMuNDkyLDEwMDQuMzggNDE1LjM3NywxMDA2LjE3QzQxNy4yNiwxMDA3Ljk1IDQxOC4yMDIsMTAxMC43NiA0MTguMjAyLDEwMTQuNTNMNDE4LjIwMiwxMDE4LjJDNDE5LjQ1NiwxMDE3LjQ3IDQyMC44MTUsMTAxNi44NCA0MjIuMjc5LDEwMTYuNDJDNDIzLjUzNSwxMDE2LjEgNDI1LjEwMywxMDE1Ljg5IDQyNi41NjgsMTAxNS44OVpNNDIzLjc0MywxMDQwLjA4QzQyNS40MTgsMTA0MC4wOCA0MjYuOTg2LDEwMzkuNDUgNDI4LjEzNywxMDM4LjE5QzQzMC40MzYsMTAzNS40NyA0MzAuNDM2LDEwMzEuNDkgNDI4LjEzNywxMDI4Ljg3QzQyNS44MzYsMTAyNi40NiA0MjEuOTY2LDEwMjYuMzYgNDE5LjU2LDEwMjguNzdMNDE5LjQ1NiwxMDI4Ljg3QzQxNy4xNTUsMTAzMS41OSA0MTcuMTU1LDEwMzUuNTcgNDE5LjQ1NiwxMDM4LjE5QzQyMC41MDEsMTAzOS40NSA0MjIuMDcsMTA0MC4wOCA0MjMuNzQzLDEwNDAuMDhaIiBzdHlsZT0iZmlsbDpyZ2IoMjUwLDkwLDEyMCk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDQuMTY2NjcsMCwwLDQuMTY2NjcsMCwtMzc4Mi42MikiPgogICAgICAgICAgICA8cGF0aCBkPSJNMjUxLjA3LDEwNTUuNzhDMjUwLjEyOCwxMDU1Ljc4IDI0OS4xODcsMTA1NS41NyAyNDguMjQ1LDEwNTUuMTVDMjQ3LjE5OCwxMDU0LjYyIDI0Ni4yNTgsMTA1My43OSAyNDUuNjMxLDEwNTIuODRDMjQ0Ljg5OSwxMDUxLjgxIDI0NC40OCwxMDUwLjU1IDI0NC40OCwxMDQ5LjE5QzI0NC40OCwxMDQ4LjI0IDI0NC42OSwxMDQ3LjMgMjQ1LjEwOCwxMDQ2LjM2QzI0Ni4xNTUsMTA0NC4wNiAyNDguNDU2LDEwNDIuNTkgMjUxLjA3LDEwNDIuNTlDMjUyLjAwOSwxMDQyLjU5IDI1Mi45NTEsMTA0Mi44IDI1My44OTIsMTA0My4yMkMyNTQuOTM5LDEwNDMuNzQgMjU1Ljg4MSwxMDQ0LjQ3IDI1Ni41MDgsMTA0NS41MkMyNTcuMjQsMTA0Ni41NyAyNTcuNjU5LDEwNDcuODMgMjU3LjY1OSwxMDQ5LjE5QzI1Ny42NTksMTA1MC4xMyAyNTcuNDQ5LDEwNTEuMDYgMjU3LjAzMiwxMDUyLjAxQzI1Ni41MDgsMTA1My4wNSAyNTUuNzc1LDEwNTMuOTkgMjU0LjczLDEwNTQuNjJDMjUzLjU4LDEwNTUuNDYgMjUyLjMyNCwxMDU1Ljg4IDI1MS4wNywxMDU1Ljc4WiIgc3R5bGU9ImZpbGw6cmdiKDIwLDI1LDIwKTtmaWxsLXJ1bGU6bm9uemVybzsiLz4KICAgICAgICA8L2c+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMjcuNDk4OCwyODYuNzEyLDI4Ni43MTIsLTI3LjQ5ODgsNjM0LjMxNSw1NTUuMTkzKSI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0wLjQzLDAuMDU0TDAuNDQ5LC0wLjAzOEMwLjQ1NCwtMC4wNjMgMC40NzUsLTAuMDgyIDAuNTAxLC0wLjA4NUwwLjkzLC0wLjEyNkMwLjk1NiwtMC4xMjggMC45OCwtMC4xMTQgMC45OSwtMC4wOUwxLjAyNiwtMC4wMDNDMS4wMzgsMC4wMjcgMS4wMjQsMC4wNjEgMC45OTMsMC4wNzNDMC45ODgsMC4wNzUgMC45ODMsMC4wNzcgMC45NzcsMC4wNzhMMC40OTIsMC4xMjVDMC40NiwwLjEyOCAwLjQzMiwwLjEwNCAwLjQyOSwwLjA3M0MwLjQyOCwwLjA2NyAwLjQyOSwwLjA2MSAwLjQzLDAuMDU0WiIgc3R5bGU9ImZpbGw6dXJsKCNfTGluZWFyMSk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDIzMy4xODgsMTAxLjI1NiwxMDEuMjU2LC0yMzMuMTg4LDU2NC43NDUsNTg0LjU4MykiPgogICAgICAgICAgICA8cGF0aCBkPSJNMC43NDMsMC4xNUwwLjE5NCwwLjA5N0MwLjE1OSwwLjA5MyAwLjEzMiwwLjA2MSAwLjEzNiwwLjAyNUMwLjEzNywwLjAxOCAwLjEzOCwwLjAxMyAwLjE0LDAuMDA2TDAuMTgyLC0wLjA5M0MwLjE5MywtMC4xMiAwLjIxOSwtMC4xMzcgMC4yNDgsLTAuMTM0TDAuNzM0LC0wLjA4N0MwLjc2MywtMC4wODQgMC43ODcsLTAuMDYyIDAuNzkyLC0wLjAzNEwwLjgxMywwLjA3MkMwLjgyLDAuMTA3IDAuNzk3LDAuMTQyIDAuNzYyLDAuMTQ5QzAuNzU2LDAuMTUxIDAuNzQ5LDAuMTQ5IDAuNzQzLDAuMTVaIiBzdHlsZT0iZmlsbDp1cmwoI19MaW5lYXIyKTtmaWxsLXJ1bGU6bm9uemVybzsiLz4KICAgICAgICA8L2c+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMTY3LjI2NSwyODYuNzEyLDI4Ni43MTIsLTE2Ny4yNjUsNTI5LjkxNCw1MjguNjYzKSI+CiAgICAgICAgICAgIDxwYXRoIGQ9Ik0wLjIzMSwtMC4yMzFMMC4yOTQsLTAuMTc3QzAuMzEyLC0wLjE2MyAwLjMxNywtMC4xMzggMC4zMDcsLTAuMTE5TDAuMTU2LDAuMjI1QzAuMTQ2LDAuMjQ1IDAuMTI2LDAuMjU3IDAuMTAzLDAuMjU1TDAuMDIyLDAuMjQ1Qy0wLjAwNiwwLjI0MiAtMC4wMjUsMC4yMTYgLTAuMDIyLDAuMTg4Qy0wLjAyMiwwLjE4NCAtMC4wMiwwLjE3OCAtMC4wMTgsMC4xNzRMMC4xNTIsLTAuMjEyQzAuMTYzLC0wLjIzNyAwLjE5MiwtMC4yNSAwLjIxNywtMC4yMzhDMC4yMjMsLTAuMjM3IDAuMjI2LC0wLjIzMyAwLjIzMSwtMC4yMzFaIiBzdHlsZT0iZmlsbDp1cmwoI19MaW5lYXIzKTtmaWxsLXJ1bGU6bm9uemVybzsiLz4KICAgICAgICA8L2c+CiAgICAgICAgPGcgdHJhbnNmb3JtPSJtYXRyaXgoMTY4LjMxLDI4Ni43MTIsMjg2LjcxMiwtMTY4LjMxLDQzMi41MTUsNjA5LjM4OSkiPgogICAgICAgICAgICA8cGF0aCBkPSJNMC40NDEsMC4wMDFMMC40MDksMC4wNzdDMC40MDEsMC4wOTcgMC4zOCwwLjExIDAuMzU3LDAuMTA4TC0wLjAxNCwwLjA3MkMtMC4wMzYsMC4wNyAtMC4wNTQsMC4wNTMgLTAuMDU5LDAuMDMyTC0wLjA3NSwtMC4wNUMtMC4wOCwtMC4wNzcgLTAuMDYyLC0wLjEwMyAtMC4wMzUsLTAuMTFDLTAuMDMsLTAuMTExIC0wLjAyNSwtMC4xMTEgLTAuMDIxLC0wLjExMUwwLjM5OSwtMC4wN0MwLjQyNiwtMC4wNjggMC40NDYsLTAuMDQzIDAuNDQ0LC0wLjAxNkMwLjQ0NCwtMC4wMDggMC40NDMsLTAuMDAzIDAuNDQxLDAuMDAxWiIgc3R5bGU9ImZpbGw6dXJsKCNfTGluZWFyNCk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KDIzMy4xODgsMTAwLjMxOSwxMDAuMzE5LC0yMzMuMTg4LDM5NC4xMzcsNzMwLjI4MSkiPgogICAgICAgICAgICA8cGF0aCBkPSJNMC43MjMsMC4yN0MwLjY5OCwwLjI4NSAwLjY2NywwLjI4MyAwLjY0NSwwLjI2NEwwLjI3OCwtMC4wNThDMC4yNTYsLTAuMDc3IDAuMjQ5LC0wLjEwOCAwLjI2MiwtMC4xMzRMMC4zMDYsLTAuMjMzQzAuMzIsLTAuMjY2IDAuMzYsLTAuMjgxIDAuMzkzLC0wLjI2NUMwLjM5OSwtMC4yNjIgMC40MDMsLTAuMjU5IDAuNDA5LC0wLjI1NEwwLjgyNCwwLjEwOUMwLjg1MSwwLjEzMyAwLjg1NCwwLjE3NSAwLjgzMSwwLjIwMkMwLjgyNiwwLjIwOCAwLjgyMSwwLjIxMSAwLjgxNiwwLjIxNUwwLjcyMywwLjI3WiIgc3R5bGU9ImZpbGw6dXJsKCNfTGluZWFyNSk7ZmlsbC1ydWxlOm5vbnplcm87Ii8+CiAgICAgICAgPC9nPgogICAgICAgIDxnIHRyYW5zZm9ybT0ibWF0cml4KC00LjE2NjY3LDAsMCw0LjE2NjY3LDExNTAuOTYsLTM2MDAuNzUpIj4KICAgICAgICAgICAgPGVsbGlwc2UgY3g9IjEzOC4xMTYiIGN5PSIxMDI3LjQxIiByeD0iNi45MDMiIHJ5PSI2LjkxIiBzdHlsZT0iZmlsbDpyZ2IoMjAsMjUsMjApOyIvPgogICAgICAgIDwvZz4KICAgIDwvZz4KICAgIDxkZWZzPgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iX0xpbmVhcjEiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwwLC0wLjAwMDU3NDE5OSkiPjxzdG9wIG9mZnNldD0iMCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDI1NSwyMTMsMCk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuMjUiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigyNDksMTM4LDE5KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC41IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMjU1LDUwLDc5KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC43NSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDE2MCwxNCwxNDApO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjc4IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTUyLDIyLDE1NSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuOTIiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxMTYsNTYsMjIwKTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC45OCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDEwMiw2OSwyNDUpO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTAyLDY5LDI0NSk7c3RvcC1vcGFjaXR5OjEiLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iX0xpbmVhcjIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgxLC01LjU1MTEyZS0xNywtNS41NTExMmUtMTcsLTEsMCwwLjAxMzc1NSkiPjxzdG9wIG9mZnNldD0iMCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDI1NSwyMTMsMCk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuMjUiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigyNDksMTM4LDE5KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC41IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMjU1LDUwLDc5KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC43NSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDE2MCwxNCwxNDApO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjc4IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTUyLDIyLDE1NSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuOTIiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxMTYsNTYsMjIwKTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC45OCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDEwMiw2OSwyNDUpO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTAyLDY5LDI0NSk7c3RvcC1vcGFjaXR5OjEiLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iX0xpbmVhcjMiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwwLDAuMDA3NDQ5NjQpIj48c3RvcCBvZmZzZXQ9IjAiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigyNTUsMjEzLDApO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjI1IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMjQ5LDEzOCwxOSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDI1NSw1MCw3OSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuNzUiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxNjAsMTQsMTQwKTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC43OCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDE1MiwyMiwxNTUpO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjkyIiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTE2LDU2LDIyMCk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuOTgiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxMDIsNjksMjQ1KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDEwMiw2OSwyNDUpO3N0b3Atb3BhY2l0eToxIi8+PC9saW5lYXJHcmFkaWVudD4KICAgICAgICA8bGluZWFyR3JhZGllbnQgaWQ9Il9MaW5lYXI0IiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMCIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMSwwLDAsLTEsMCwtMC4wMDE0MDI5NikiPjxzdG9wIG9mZnNldD0iMCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDI1NSwyMTMsMCk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuMjUiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigyNDksMTM4LDE5KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC41IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMjU1LDUwLDc5KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC43NSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDE2MCwxNCwxNDApO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjc4IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTUyLDIyLDE1NSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuOTIiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxMTYsNTYsMjIwKTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC45OCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDEwMiw2OSwyNDUpO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTAyLDY5LDI0NSk7c3RvcC1vcGFjaXR5OjEiLz48L2xpbmVhckdyYWRpZW50PgogICAgICAgIDxsaW5lYXJHcmFkaWVudCBpZD0iX0xpbmVhcjUiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCgxLDAsMCwtMSwwLDAuMDA0NDIwNDYpIj48c3RvcCBvZmZzZXQ9IjAiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigyNTUsMjEzLDApO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjI1IiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMjQ5LDEzOCwxOSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuNSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDI1NSw1MCw3OSk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuNzUiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxNjAsMTQsMTQwKTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMC43OCIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDE1MiwyMiwxNTUpO3N0b3Atb3BhY2l0eToxIi8+PHN0b3Agb2Zmc2V0PSIwLjkyIiBzdHlsZT0ic3RvcC1jb2xvcjpyZ2IoMTE2LDU2LDIyMCk7c3RvcC1vcGFjaXR5OjEiLz48c3RvcCBvZmZzZXQ9IjAuOTgiIHN0eWxlPSJzdG9wLWNvbG9yOnJnYigxMDIsNjksMjQ1KTtzdG9wLW9wYWNpdHk6MSIvPjxzdG9wIG9mZnNldD0iMSIgc3R5bGU9InN0b3AtY29sb3I6cmdiKDEwMiw2OSwyNDUpO3N0b3Atb3BhY2l0eToxIi8+PC9saW5lYXJHcmFkaWVudD4KICAgIDwvZGVmcz4KPC9zdmc+Cg==" alt="aitahub">
+  <nav>
+    <a href="#how">How it works</a>
+    <a href="#readiness">Before you start</a>
+    <a href="#week-1">Curriculum</a>
+    <a href="#enroll" class="nav-cta">Enroll</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div class="bars"><div class="bar b1"></div><div class="bar b2"></div><div class="bar b3"></div></div>
+    <div class="dots3"><span></span><span></span><span></span></div>
+    <h1>Learn data science by doing it. Three weeks, fifteen sessions.</h1>
+    <p class="sub">A Python-first applied course. Theory that lands, practice that sticks, and real-world cases you can reuse, ending with a project you run entirely on your own.</p>
+    <div class="hero-actions">
+      <a href="#week-1" class="btn">See the curriculum</a>
+      <a href="#readiness" class="btn-ghost">Check if you're ready</a>
+    </div>
+    <div class="stats">
+      <div><b>3</b>weeks</div>
+      <div><b>15</b>sessions</div>
+      <div><b>2</b>real-world datasets</div>
+      <div><b>1</b>unscaffolded capstone</div>
+    </div>
+  </div>
+</section>
+
+<section class="rhythm" id="how">
+  <div class="wrap">
+    <div class="rhythm-box">
+      <div class="rhythm-head">
+        <div>
+          <span class="tag" style="color:var(--indigo)">How each week works</span>
+          <h2 class="title">Same five-step rhythm, every week</h2>
+        </div>
+        <p class="lede" style="margin-top:0">You always know what kind of day you're walking into, and what it asks of you.</p>
+      </div>
+      <div class="rhythm-steps">
+        <div class="rstep"><div class="d c-theory"></div><h4>1 · Theory</h4><p>The concept, and the reasoning behind it</p></div>
+        <div class="rstep"><div class="d c-skill"></div><h4>2 · Skill-building</h4><p>Guided practice on the mechanics</p></div>
+        <div class="rstep"><div class="d c-sandbox"></div><h4>3 · Sandbox</h4><p>A scoped, auto-graded exercise</p></div>
+        <div class="rstep"><div class="d c-case"></div><h4>4 · Case study</h4><p>Messier, closer to the real world</p></div>
+        <div class="rstep"><div class="d c-synth"></div><h4>5 · Synthesis</h4><p>Combine the week into one deliverable</p></div>
+      </div>
+      <div class="ramp">
+        <div>
+          <h4>Guidance tapers as you grow</h4>
+          <p>Starter code with gaps early on. By Week 3 you choose your own features, then run the capstone with no prompts. (Illustrative.)</p>
+        </div>
+        <div class="ramp-bars" aria-hidden="true">
+          <i style="height:100%"></i><i style="height:92%"></i><i style="height:86%"></i><i style="height:74%"></i><i style="height:64%"></i><i class="gap"></i>
+          <i style="height:68%"></i><i style="height:58%"></i><i style="height:50%"></i><i style="height:42%"></i><i style="height:36%"></i><i class="gap"></i>
+          <i style="height:40%"></i><i style="height:32%"></i><i style="height:24%"></i><i style="height:14%"></i><i style="height:5%"></i>
+        </div>
+        <div class="ramp-labels"><span>Week 1</span><span>Week 2</span><span>Week 3</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="ready" id="readiness">
+  <div class="wrap">
+    <div class="ready-card">
+      <div>
+        <span class="tag" style="color:var(--indigo)">Before Week 1</span>
+        <h2>What you need going in</h2>
+      </div>
+      <ul class="req">
+        <li><span class="m"></span><span><strong>Basic Python.</strong> Variables, loops, functions. If you've never written code, do a short primer first.</span></li>
+        <li><span class="m"></span><span><strong>Number sense.</strong> You know what an average, a percentage and an outlier are.</span></li>
+        <li><span class="m"></span><span><strong>Spreadsheet comfort.</strong> Sorting, filtering and a simple formula in Excel or Sheets.</span></li>
+        <li><span class="m"></span><span><strong>A browser.</strong> Everything runs in Google Colab. Nothing to install.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="data">
+  <div class="wrap">
+    <span class="tag" style="color:var(--red)">The data</span>
+    <h2 class="title">Two datasets carry the course</h2>
+    <div class="ds-grid">
+      <div class="ds">
+        <div class="dot" style="background:var(--red)"></div>
+        <h3>E-commerce customers</h3>
+        <p>Orders and customer behavior, split across two tables, with the missing values, duplicates and mismatched keys you'd meet in real life.</p>
+        <div class="used"><b>Used in:</b> Week 1 wrangling and EDA · Week 3 churn case study</div>
+      </div>
+      <div class="ds">
+        <div class="dot" style="background:var(--indigo)"></div>
+        <h3>Retail transactions</h3>
+        <p>Payments data with amount, time, device and location signals, and held-out fraud labels for honest grading.</p>
+        <div class="used"><b>Used in:</b> Week 2 anomaly detection · Week 3 machine learning and capstone</div>
+      </div>
+    </div>
+    <p class="cross"><b>They meet in Week 3.</b> You apply the same classification workflow to a new domain, predicting churn instead of fraud. That's how you find out the skill transferred, not just the example.</p>
+  </div>
+</section>
+
+<div class="weeknav">
+  <div class="wrap">
+    <span>Jump to</span>
+    <a href="#week-1"><i style="background:var(--red)"></i>Week 1</a>
+    <a href="#week-2"><i style="background:var(--indigo)"></i>Week 2</a>
+    <a href="#week-3"><i style="background:var(--amber)"></i>Week 3</a>
+  </div>
+</div>
+
+<section class="weeks">
+  <div class="wrap">
+
+    <!-- WEEK 1 -->
+    <div class="week w1" id="week-1">
+      <div class="week-head">
+        <div class="week-num"><small>Week</small><b>1</b></div>
+        <div>
+          <h2>Foundations &amp; working with data</h2>
+          <p>Go from never touching pandas to confidently loading, cleaning and exploring a real dataset.</p>
+          <span class="ds-chip"><i style="background:var(--red)"></i>E-commerce customers</span>
+        </div>
+      </div>
+      <div class="trail">
+        <div class="sess"><div class="sdot">1.1</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-theory"></i>Theory</span><span class="sid">Session 1.1</span></div>
+          <h3>How data scientists actually work</h3>
+          <p>The ask → collect → clean → explore → model → communicate workflow, and why most real work lives in the clean and explore steps. A tour of the stack: Python, Colab, pandas and SQL.</p>
+          <div class="tags"><span>workflow</span><span>Colab</span><span>tool tour</span></div>
+          <div class="out"><b>No coding.</b> Orientation.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">1.2</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-skill"></i>Skill-building</span><span class="sid">Session 1.2</span></div>
+          <h3>pandas fundamentals</h3>
+          <p>Load data, inspect it, select columns, filter rows and sort. Series versus DataFrame.</p>
+          <div class="tags"><span>read_csv</span><span>.info() / .describe()</span><span>filtering</span></div>
+          <div class="out"><b>Activity —</b> load the e-commerce data and answer five profiling questions.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">1.3</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-sandbox"></i>Sandbox</span><span class="sid">Session 1.3</span></div>
+          <h3>Clean it yourself</h3>
+          <p>A deliberately messy slice of the data: missing values, duplicate rows, inconsistent labels like "NY" versus "New York". Starter code has real gaps for you to fill.</p>
+          <div class="tags"><span>missing values</span><span>duplicates</span><span>consistent labels</span></div>
+          <div class="out"><b>Auto-checked —</b> row counts and null counts must match the target after cleaning.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">1.4</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-case"></i>Case study</span><span class="sid">Session 1.4</span></div>
+          <h3>Merging real sources</h3>
+          <p>Orders and customers live in two tables, and the keys won't line up cleanly, on purpose. Learn joins and what to do when they misbehave.</p>
+          <div class="tags"><span>pd.merge</span><span>join types</span><span>key mismatches</span></div>
+          <div class="out"><b>Case study —</b> which customer segment has the highest average order value?</div>
+        </div></div>
+        <div class="sess"><div class="sdot">1.5</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-synth"></i>Synthesis</span><span class="sid">Session 1.5</span></div>
+          <h3>Weekly project: the EDA report</h3>
+          <p>Clean, merge, then produce three charts that each answer a specific question, with a two-sentence plain-language takeaway for each.</p>
+          <div class="tags"><span>matplotlib</span><span>seaborn</span><span>storytelling</span></div>
+          <div class="out"><b>Deliverable —</b> a short exploratory data analysis report.</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- WEEK 2 -->
+    <div class="week w2" id="week-2">
+      <div class="week-head">
+        <div class="week-num"><small>Week</small><b>2</b></div>
+        <div>
+          <h2>Querying at scale &amp; spotting the unusual</h2>
+          <p>Move beyond a single table with SQL, then learn to flag anomalies systematically instead of eyeballing them.</p>
+          <span class="ds-chip"><i style="background:var(--indigo)"></i>Retail transactions</span>
+        </div>
+      </div>
+      <div class="trail">
+        <div class="sess"><div class="sdot">2.1</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-theory"></i>Theory</span><span class="sid">Session 2.1</span></div>
+          <h3>Why SQL, and why anomalies are hard</h3>
+          <p>When a problem outgrows a spreadsheet or a single DataFrame. What anomaly detection really means, and why naive thresholds over- or under-flag.</p>
+          <div class="tags"><span>SQL vs pandas</span><span>false positives</span><span>false negatives</span></div>
+        </div></div>
+        <div class="sess"><div class="sdot">2.2</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-skill"></i>Skill-building</span><span class="sid">Session 2.2</span></div>
+          <h3>SQL fundamentals</h3>
+          <p>SELECT, WHERE, GROUP BY, ORDER BY, and inner versus left joins, run from Python through an in-browser SQLite sandbox.</p>
+          <div class="tags"><span>SELECT / WHERE</span><span>GROUP BY</span><span>joins</span></div>
+          <div class="out"><b>Activity —</b> write queries against a 3-table database: customers, transactions, merchants.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">2.3</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-sandbox"></i>Sandbox</span><span class="sid">Session 2.3</span></div>
+          <h3>Build a rule-based fraud detector</h3>
+          <p>Combine amount, hour, device and location signals into a rule that flags suspicious transactions. Starter scaffold with a TODO condition for you to write.</p>
+          <div class="tags"><span>rule design</span><span>precision</span><span>recall</span><span>F1</span></div>
+          <div class="out"><b>Auto-graded —</b> scored on precision, recall and F1 against held-out labels.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">2.4</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-case"></i>Case study</span><span class="sid">Session 2.4</span></div>
+          <h3>z-score and IQR in practice</h3>
+          <p>Formal outlier methods on a different real dataset, such as shipping delivery times, where the obvious rule from 2.3 doesn't transfer. You have to adapt the technique, not recall it.</p>
+          <div class="tags"><span>z-score</span><span>IQR</span><span>method comparison</span></div>
+          <div class="out"><b>Case study —</b> compare which method flags more sensibly for this data, and explain why.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">2.5</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-synth"></i>Synthesis</span><span class="sid">Session 2.5</span></div>
+          <h3>Weekly project: the detection report</h3>
+          <p>Pull the data with SQL, apply this week's detection techniques, and produce a ranked list of the most suspicious transactions with a short written rationale for the top five.</p>
+          <div class="tags"><span>SQL + Python</span><span>ranking</span><span>written rationale</span></div>
+          <div class="out"><b>Deliverable —</b> a query and detection script, plus a short findings note.</div>
+        </div></div>
+      </div>
+    </div>
+
+    <!-- WEEK 3 -->
+    <div class="week w3" id="week-3">
+      <div class="week-head">
+        <div class="week-num"><small>Week</small><b>3</b></div>
+        <div>
+          <h2>Machine learning &amp; the full pipeline</h2>
+          <p>Understand what a model is actually doing, evaluate it properly, then run an entire pipeline with less hand-holding each day.</p>
+          <span class="ds-chip"><i style="background:var(--indigo)"></i>Transactions <i style="background:var(--red);margin-left:6px"></i>E-commerce</span>
+        </div>
+      </div>
+      <div class="trail">
+        <div class="sess"><div class="sdot">3.1</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-theory"></i>Theory</span><span class="sid">Session 3.1</span></div>
+          <h3>What a model is doing</h3>
+          <p>Supervised versus unsupervised learning in plain terms. Train/test splits and why they matter. Why Week 2's precision, recall and F1 score models, not just rules.</p>
+          <div class="tags"><span>supervised / unsupervised</span><span>train/test split</span><span>evaluation</span></div>
+        </div></div>
+        <div class="sess"><div class="sdot">3.2</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-skill"></i>Skill-building</span><span class="sid">Session 3.2</span></div>
+          <h3>Your first classifier</h3>
+          <p>Logistic regression with scikit-learn: fit, predict, evaluate.</p>
+          <div class="tags"><span>scikit-learn</span><span>logistic regression</span></div>
+          <div class="out"><b>Activity —</b> train a model on the Week 2 transactions: the same problem, now solved without hand-written rules.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">3.3</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-sandbox"></i>Sandbox</span><span class="sid">Session 3.3</span></div>
+          <h3>Model versus rules</h3>
+          <p>Tune a model's threshold and watch precision and recall trade off in real time, then compare against your own Week 2 rule.</p>
+          <div class="tags"><span>thresholds</span><span>precision/recall trade-off</span></div>
+          <div class="out"><b>Auto-graded —</b> your model's F1 is compared with your Week 2 rule-based score.</div>
+        </div></div>
+        <div class="sess"><div class="sdot">3.4</div><div class="card">
+          <div class="card-top"><span class="badge"><i class="c-case"></i>Case study</span><span class="sid">Session 3.4</span></div>
+          <h3>A second domain: predicting churn</h3>
+          <p>Apply the same classification workflow to the Week 1 e-commerce data. Less scaffolding: you choose the features, not just fill in a TODO.</p>
+          <div class="tags"><span>feature selection</span><span>churn</span><span>transfer</span></div>
+          <div class="out"><b>Case study —</b> train and evaluate a churn model, then explain what it got wrong and why you think so.</div>
+        </div></div>
+        <div class="sess"><div class="sdot final">3.5</div><div class="card final">
+          <div class="card-top"><span class="badge"><i class="c-synth"></i>Final capstone</span><span class="sid">Session 3.5</span></div>
+          <h3>The full pipeline, on your own</h3>
+          <p>A larger, messier version of the transactions data and no session prompts. Clean, explore, query, detect or model, evaluate and report, entirely independently.</p>
+          <div class="tags"><span>end to end</span><span>unscaffolded</span><span>stakeholder report</span></div>
+          <div class="out"><b>Deliverable —</b> an end-to-end notebook and a one-page findings writeup for a stakeholder.</div>
+        </div></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="cta" id="enroll">
+  <div class="wrap">
+    <div class="cta-box">
+      <h2>Ready to see if you're set for Week 1?</h2>
+      <a href="#readiness" class="btn">Check your readiness</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>aitahub</span>
+  <span>Data Science: 3-Week Applied Course</span>
+</footer>
+
+</body>
+</html>
