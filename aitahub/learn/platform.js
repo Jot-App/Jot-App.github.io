@@ -5,8 +5,9 @@
   const KEY = "aitahub.learn.v1";
 
   /* ------------------------------------------------------------- storage */
-  let S = { done: {}, code: {}, quiz: {}, quizFirst: {}, reflect: {}, checklist: {}, last: null };
+  let S = { done: {}, code: {}, quiz: {}, quizFirst: {}, reflect: {}, checklist: {}, blank: {}, last: null };
   try { S = Object.assign(S, JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) {}
+  S.blank = S.blank || {};
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} };
   const bump = () => { save(); document.dispatchEvent(new Event("ah-progress")); };
 
@@ -267,7 +268,21 @@
     if (b.prompt) wrap.append(h("div", { class: "cprompt", html: b.prompt }));
     if (b.files && b.files.length) wrap.append(h("div", { class: "files" }, "Data files: ", b.files.map((f) => h("a", { class: "fchip", href: "data/" + f, download: f, title: "Download " + f }, f))));
     const ta = h("textarea", { class: "editor", spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
-    ta.value = S.code[b.uid] != null ? S.code[b.uid] : b.starter || b.code || "";
+    const wk = (COURSE.weeks || []).find((w) => w.n === s.week) || {};
+    const noSol = !!wk.noSolution;
+    const blanks = !graded && b.blank ? (Array.isArray(b.blank) ? b.blank : [b.blank]) : null;
+    const fillTemplate = (n) => {
+      let code = b.code;
+      blanks.forEach((bl, i) => { code = code.replace("___", i < n ? bl.options[bl.answer].c : "___"); });
+      return code;
+    };
+    if (blanks) {
+      const n = S.blank[b.uid] || 0;
+      ta.value = n >= blanks.length && S.code[b.uid] != null ? S.code[b.uid] : fillTemplate(n);
+      ta.readOnly = n < blanks.length;
+    } else {
+      ta.value = S.code[b.uid] != null ? S.code[b.uid] : b.starter || b.code || "";
+    }
     const fit = () => { ta.rows = Math.min(30, Math.max(6, ta.value.split("\n").length + 1)); };
     fit();
     ta.addEventListener("input", () => { S.code[b.uid] = ta.value; fit(); save(); });
@@ -288,24 +303,31 @@
     const runBtn = h("button", { class: "btn run", type: "button", onclick: () => run() }, "▶ Run", h("small", {}, " Ctrl+Enter"));
     const resetBtn = h("button", { class: "btn ghost", type: "button", onclick: () => {
       if (!confirm("Reset this editor to the starting code? Your changes will be lost.")) return;
+      if (blanks) { S.blank[b.uid] = 0; delete S.code[b.uid]; ta.value = fillTemplate(0); ta.readOnly = true; renderBlank(); fit(); save(); out.innerHTML = ""; return; }
       ta.value = b.starter || b.code || ""; S.code[b.uid] = ta.value; fit(); save(); out.innerHTML = "";
     } }, "Reset code");
     const tools = h("div", { class: "ctools" }, runBtn, resetBtn);
     let hintN = 0, tries = 0;
     const hintBox = h("div", { class: "hints" });
-    if (graded && b.hints && b.hints.length) {
+    // In no-solution weeks the learner gets at most 3 hints; the last one is the answer itself.
+    let hintList = (b.hints || []).map((x) => ({ html: x }));
+    if (noSol && b.solution) hintList = hintList.slice(0, 2).concat([{ answer: true }]);
+    if ((graded || b.hints) && hintList.length) {
       const hb = h("button", { class: "btn ghost", type: "button", onclick: () => {
-        if (hintN < b.hints.length) {
-          hintBox.append(h("div", { class: "hint" }, h("b", {}, "Hint " + (hintN + 1) + ": "), h("span", { html: b.hints[hintN] })));
+        if (hintN < hintList.length) {
+          const it = hintList[hintN];
+          hintBox.append(it.answer
+            ? h("div", { class: "hint answer" }, h("b", {}, "Hint " + (hintN + 1) + " (the answer): "), codeBlock(b.solution))
+            : h("div", { class: "hint" }, h("b", {}, "Hint " + (hintN + 1) + ": "), h("span", { html: it.html })));
           hintN++;
-          hb.textContent = hintN < b.hints.length ? `Another hint (${hintN}/${b.hints.length})` : `No more hints (${hintN}/${b.hints.length})`;
-          if (hintN >= b.hints.length) hb.disabled = true;
+          hb.textContent = hintN < hintList.length ? `Another hint (${hintN}/${hintList.length})` : `No more hints (${hintN}/${hintList.length})`;
+          if (hintN >= hintList.length) hb.disabled = true;
         }
-      } }, `Hint (0/${b.hints.length})`);
+      } }, `Hint (0/${hintList.length})`);
       tools.append(hb);
     }
     const solBox = h("div", { class: "solbox" });
-    if (graded && b.solution) {
+    if (graded && b.solution && !noSol) {
       const sb = h("button", { class: "btn ghost", type: "button", onclick: () => {
         if (tries < 2 && !S.done[b.uid]) { if (!confirm("Try a couple of runs first. You learn far more from fixing your own attempt. Show the solution anyway?")) return; }
         sb.disabled = true;
@@ -315,7 +337,43 @@
       } }, "Show solution");
       tools.append(sb);
     }
-    wrap.append(ta, tools, hintBox, out, solBox);
+    const choiceBox = h("div", { class: "blankbox" });
+    function renderBlank() {
+      choiceBox.innerHTML = "";
+      if (!blanks) return;
+      const n = S.blank[b.uid] || 0;
+      if (n >= blanks.length) {
+        choiceBox.append(h("div", { class: "blankdone" }, "✓ Code complete. Press Run, then try changing it."));
+        runBtn.disabled = false; ta.readOnly = false; return;
+      }
+      runBtn.disabled = true;
+      const bl = blanks[n];
+      const fb = h("div", { class: "blankfb" });
+      choiceBox.append(h("div", { class: "qtag" }, `Fill the gap${blanks.length > 1 ? ` (${n + 1} of ${blanks.length})` : ""}`),
+        h("div", { class: "blankq", html: bl.q }));
+      const opts = h("div", { class: "qopts" });
+      bl.options.forEach((o, i) => {
+        const bt = h("button", { class: "qopt", type: "button" }, h("code", {}, o.c));
+        bt.addEventListener("click", () => {
+          if (i === bl.answer) {
+            S.blank[b.uid] = n + 1; delete S.code[b.uid]; save();
+            ta.value = fillTemplate(n + 1); fit();
+            if (n + 1 < blanks.length) { renderBlank(); } else { renderBlank(); }
+            const done = choiceBox.querySelector(".blankdone");
+            if (done) done.prepend(h("span", { class: "blankwhy", html: "<b>Right.</b> " + (o.why || "") + " " }));
+          } else {
+            bt.classList.add("wrong"); bt.disabled = true;
+            fb.innerHTML = "<b>Not quite.</b> " + (o.why || "That doesn't fit here.");
+          }
+        });
+        opts.append(bt);
+      });
+      choiceBox.append(opts, fb);
+    }
+    wrap.append(ta);
+    if (blanks) wrap.append(choiceBox);
+    wrap.append(tools, hintBox, out, solBox);
+    renderBlank();
 
     const markState = () => {
       const st = document.getElementById("st-" + b.uid);
@@ -490,7 +548,7 @@
     });
     main.append(h("section", { class: "hfoot" },
       h("button", { class: "btn ghost", type: "button", onclick: exportWork }, "Download my work (.md)"),
-      h("button", { class: "btn ghost", type: "button", onclick: () => { if (confirm("Reset ALL progress and saved code on this device? This can't be undone.")) { S = { done: {}, code: {}, quiz: {}, quizFirst: {}, reflect: {}, checklist: {}, last: null }; save(); route(); } } }, "Reset all progress"),
+      h("button", { class: "btn ghost", type: "button", onclick: () => { if (confirm("Reset ALL progress and saved code on this device? This can't be undone.")) { S = { done: {}, code: {}, quiz: {}, quizFirst: {}, reflect: {}, checklist: {}, blank: {}, last: null }; save(); route(); } } }, "Reset all progress"),
       h("p", { class: "muted sm" }, "Progress is stored in this browser only. Use “Download my work” to keep a copy of your write-ups and code.")));
   }
 

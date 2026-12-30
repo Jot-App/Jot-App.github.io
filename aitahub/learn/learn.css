@@ -247,3 +247,10 @@ a.active .tick{color:#7de0b4}
   .hhero h1,.shead h1{font-size:28px}
   .cm{grid-template-columns:1fr}
 }
+
+.blankbox{margin-top:12px;padding:14px;border:1px dashed var(--indigo);border-radius:12px;background:#faf9ff}
+.blankq{font-size:14.5px;margin:6px 0 10px;line-height:1.5}
+.blankfb{margin-top:10px;font-size:13.5px;color:#9b1c2c;min-height:1em}
+.blankdone{font-size:14px;color:#14753f}
+.hint.answer pre,.hint.answer .code{margin-top:8px}
+.editor[readonly]{opacity:.92}

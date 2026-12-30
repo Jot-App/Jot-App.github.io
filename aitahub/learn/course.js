@@ -8,7 +8,7 @@ window.COURSE = {
       goal: "Go from never touching pandas to confidently loading, cleaning and exploring a real dataset." },
     { n: 2, name: "Week 2", title: "Querying at scale & spotting the unusual", color: "indigo", dataset: "Retail transactions",
       goal: "Query multi-table data with SQL, then flag anomalies systematically and score your detector honestly." },
-    { n: 3, name: "Week 3", title: "Machine learning & the full pipeline", color: "amber", dataset: "Transactions + e-commerce",
+    { n: 3, name: "Week 3", title: "Machine learning & the full pipeline", color: "amber", dataset: "Transactions + e-commerce", noSolution: true,
       goal: "Understand what a model is doing, evaluate it properly, then run an entire pipeline on your own." }
   ],
   types: {
