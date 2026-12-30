@@ -59,6 +59,7 @@ self.onmessage = async (ev) => {
     await ready;
     if (m.type === "run") {
       await ensurePackages(m.packages);
+      if (/\bsql\(/.test(m.code || "")) await ensurePackages(["sqlite3"]);  // not bundled by default in Pyodide
       await ensureFiles(m.files);
       post({ type: "started", id: m.id });
       const fn = pyodide.globals.get("run_cell");
