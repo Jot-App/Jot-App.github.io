@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course · aitahub</title>
+<meta name="description" content="aitahub's hands-on data science course. Theory, runnable Python and auto-checked exercises, all in your browser.">
+<link rel="icon" href="logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="learn.css">
+</head>
+<body>
+<header class="top">
+  <button id="menubtn" class="menubtn" aria-label="Open course menu"><span></span><span></span><span></span></button>
+  <a class="brand" href="../" title="Back to aitahub"><img src="logo.svg" alt="aitahub"></a>
+  <span class="ctitle">Data Science: 3-Week Applied Course</span>
+  <span id="pychip" class="pychip" data-state="idle">Python: idle</span>
+</header>
+<div class="shell">
+  <nav id="sidebar" class="sidebar" aria-label="Course outline"></nav>
+  <div id="scrim" class="scrim"></div>
+  <main id="main" class="main" tabindex="-1"></main>
+</div>
+<noscript><p style="padding:2rem">This course runs Python in your browser and needs JavaScript enabled.</p></noscript>
+<script src="course.js"></script>
+<script src="content/c0-ready.js"></script>
+<script src="content/c1-week1.js"></script>
+<script src="content/c1b-week1.js"></script>
+<script src="content/c2-week2.js"></script>
+<script src="content/c3-week3.js"></script>
+<script src="runner.js"></script>
+<script src="platform.js"></script>
+</body>
+</html>

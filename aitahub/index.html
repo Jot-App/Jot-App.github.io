@@ -172,6 +172,21 @@
     .weeknav{top:61px}
     .cta-box{padding:36px 28px}
   }
+
+.wk{background:#fff;border:1px solid #e8e8f0;border-radius:20px;padding:28px;margin-top:22px;border-top:5px solid var(--wc)}
+.wk-head{display:flex;gap:20px;align-items:flex-start}
+.wk-head h3{margin:0 0 6px;font-size:1.4rem}.wk-head p{margin:0 0 10px;color:#555}
+.wk-cols{display:grid;grid-template-columns:1.1fr 1fr;gap:32px;margin-top:22px}
+.wk h4{font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:#777;margin:0 0 10px}
+.wk-list{margin:0 0 20px;padding-left:18px}.wk-list li{margin:6px 0}
+.wk-build{margin:0;padding:12px 14px;background:#f6f5ff;border-radius:12px}
+.wk-sess{list-style:none;margin:0;padding:0}
+.wk-sess a{display:flex;gap:12px;align-items:baseline;padding:10px 12px;border-radius:10px;text-decoration:none;color:inherit;border:1px solid transparent}
+.wk-sess a:hover{background:#f6f5ff;border-color:var(--wc)}
+.wk-sess .sn{font-weight:600;color:var(--wc);min-width:28px}
+.wk-sess em{margin-left:auto;font-style:normal;font-size:.75rem;color:#888}
+.wk .week-num{flex:none;width:64px;height:64px;border-radius:16px;background:var(--wc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}.wk .week-num small{font-size:.62rem;text-transform:uppercase;letter-spacing:.08em;opacity:.9}.wk .week-num b{font-size:1.6rem}.cta-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+@media(max-width:760px){.wk-cols{grid-template-columns:1fr}.wk-head{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -182,7 +197,7 @@
     <a href="#how">How it works</a>
     <a href="#readiness">Before you start</a>
     <a href="#week-1">Curriculum</a>
-    <a href="#enroll" class="nav-cta">Enroll</a>
+    <a href="learn/" class="nav-cta">Start learning</a>
   </nav>
 </header>
 
@@ -193,8 +208,8 @@
     <h1>Learn data science by doing it. Three weeks, fifteen sessions.</h1>
     <p class="sub">A Python-first applied course. Theory that lands, practice that sticks, and real-world cases you can reuse, ending with a project you run entirely on your own.</p>
     <div class="hero-actions">
-      <a href="#week-1" class="btn">See the curriculum</a>
-      <a href="#readiness" class="btn-ghost">Check if you're ready</a>
+      <a href="learn/" class="btn">Start learning</a>
+      <a href="learn/#/s/0" class="btn-ghost">Check if you're ready</a>
     </div>
     <div class="stats">
       <div><b>3</b>weeks</div>
@@ -249,7 +264,7 @@
         <li><span class="m"></span><span><strong>Basic Python.</strong> Variables, loops, functions. If you've never written code, do a short primer first.</span></li>
         <li><span class="m"></span><span><strong>Number sense.</strong> You know what an average, a percentage and an outlier are.</span></li>
         <li><span class="m"></span><span><strong>Spreadsheet comfort.</strong> Sorting, filtering and a simple formula in Excel or Sheets.</span></li>
-        <li><span class="m"></span><span><strong>A browser.</strong> Everything runs in Google Colab. Nothing to install.</span></li>
+        <li><span class="m"></span><span><strong>A browser.</strong> Python runs right in the page. Nothing to install, no account needed.</span></li>
       </ul>
     </div>
   </div>
@@ -277,171 +292,44 @@
   </div>
 </section>
 
-<div class="weeknav">
-  <div class="wrap">
-    <span>Jump to</span>
-    <a href="#week-1"><i style="background:var(--red)"></i>Week 1</a>
-    <a href="#week-2"><i style="background:var(--indigo)"></i>Week 2</a>
-    <a href="#week-3"><i style="background:var(--amber)"></i>Week 3</a>
-  </div>
-</div>
+<section class="weeks"><div class="wrap">
+<span class="tag" style="color:var(--indigo)">Curriculum</span><h2 class="title">Three weeks at a glance</h2><p class="lede">Each week is five sessions. Open any session to jump straight into it on the learning platform.</p>
 
-<section class="weeks">
-  <div class="wrap">
+    <article class="wk" id="week-1" style="--wc:var(--red)">
+      <header class="wk-head"><div class="week-num"><small>Week</small><b>1</b></div>
+        <div><h3>Foundations &amp; working with data</h3><p>Go from never touching pandas to confidently loading, cleaning and exploring a real dataset.</p><span class="ds-chip"><i style="background:var(--red)"></i>E-commerce customers</span></div></header>
+      <div class="wk-cols">
+        <div><h4>You will learn</h4><ul class="wk-list"><li>The data-science workflow, and where the time really goes</li><li>pandas: selecting, filtering, grouping and summarising</li><li>Cleaning duplicates, messy text, missing values and impossible numbers</li><li>Merging tables safely, and checking the result</li><li>Exploratory analysis and charts that make a point</li></ul>
+          <h4>You will build</h4><p class="wk-build">A cleaned, merged customer dataset and a short chart-led analysis that answers business questions.</p></div>
+        <div><h4>Sessions</h4><ul class="wk-sess"><li><a href="learn/#/s/1.1"><span class="sn">1.1</span>How data scientists actually work<em>Theory</em></a></li><li><a href="learn/#/s/1.2"><span class="sn">1.2</span>pandas fundamentals<em>Skill-building</em></a></li><li><a href="learn/#/s/1.3"><span class="sn">1.3</span>Cleaning a messy customer file<em>Sandbox</em></a></li><li><a href="learn/#/s/1.4"><span class="sn">1.4</span>Merging orders and customers<em>Case study</em></a></li><li><a href="learn/#/s/1.5"><span class="sn">1.5</span>Weekly project: exploratory analysis<em>Synthesis</em></a></li></ul></div>
+      </div>
+    </article>
 
-    <!-- WEEK 1 -->
-    <div class="week w1" id="week-1">
-      <div class="week-head">
-        <div class="week-num"><small>Week</small><b>1</b></div>
-        <div>
-          <h2>Foundations &amp; working with data</h2>
-          <p>Go from never touching pandas to confidently loading, cleaning and exploring a real dataset.</p>
-          <span class="ds-chip"><i style="background:var(--red)"></i>E-commerce customers</span>
-        </div>
+    <article class="wk" id="week-2" style="--wc:var(--indigo)">
+      <header class="wk-head"><div class="week-num"><small>Week</small><b>2</b></div>
+        <div><h3>Querying at scale &amp; spotting the unusual</h3><p>Pull data with SQL, then learn to find what doesn't fit, and to measure how well you're finding it.</p><span class="ds-chip"><i style="background:var(--indigo)"></i>Retail transactions</span></div></header>
+      <div class="wk-cols">
+        <div><h4>You will learn</h4><ul class="wk-list"><li>SQL: SELECT, WHERE, GROUP BY, HAVING and joins</li><li>Precision, recall and F1, and why accuracy misleads on rare events</li><li>Combining weak signals into a rule</li><li>z-score and IQR outlier methods, and when each fails</li><li>Honest evaluation on held-out data</li></ul>
+          <h4>You will build</h4><p class="wk-build">A rule-based fraud detector scored on unseen transactions, and a ranked review list of the 20 most suspicious.</p></div>
+        <div><h4>Sessions</h4><ul class="wk-sess"><li><a href="learn/#/s/2.1"><span class="sn">2.1</span>Why SQL, and why anomalies are hard<em>Theory</em></a></li><li><a href="learn/#/s/2.2"><span class="sn">2.2</span>SQL fundamentals<em>Skill-building</em></a></li><li><a href="learn/#/s/2.3"><span class="sn">2.3</span>Build a rule-based fraud detector<em>Sandbox</em></a></li><li><a href="learn/#/s/2.4"><span class="sn">2.4</span>z-score and IQR in practice<em>Case study</em></a></li><li><a href="learn/#/s/2.5"><span class="sn">2.5</span>Weekly project: the detection report<em>Synthesis</em></a></li></ul></div>
       </div>
-      <div class="trail">
-        <div class="sess"><div class="sdot">1.1</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-theory"></i>Theory</span><span class="sid">Session 1.1</span></div>
-          <h3>How data scientists actually work</h3>
-          <p>The ask → collect → clean → explore → model → communicate workflow, and why most real work lives in the clean and explore steps. A tour of the stack: Python, Colab, pandas and SQL.</p>
-          <div class="tags"><span>workflow</span><span>Colab</span><span>tool tour</span></div>
-          <div class="out"><b>No coding.</b> Orientation.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">1.2</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-skill"></i>Skill-building</span><span class="sid">Session 1.2</span></div>
-          <h3>pandas fundamentals</h3>
-          <p>Load data, inspect it, select columns, filter rows and sort. Series versus DataFrame.</p>
-          <div class="tags"><span>read_csv</span><span>.info() / .describe()</span><span>filtering</span></div>
-          <div class="out"><b>Activity —</b> load the e-commerce data and answer five profiling questions.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">1.3</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-sandbox"></i>Sandbox</span><span class="sid">Session 1.3</span></div>
-          <h3>Clean it yourself</h3>
-          <p>A deliberately messy slice of the data: missing values, duplicate rows, inconsistent labels like "NY" versus "New York". Starter code has real gaps for you to fill.</p>
-          <div class="tags"><span>missing values</span><span>duplicates</span><span>consistent labels</span></div>
-          <div class="out"><b>Auto-checked —</b> row counts and null counts must match the target after cleaning.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">1.4</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-case"></i>Case study</span><span class="sid">Session 1.4</span></div>
-          <h3>Merging real sources</h3>
-          <p>Orders and customers live in two tables, and the keys won't line up cleanly, on purpose. Learn joins and what to do when they misbehave.</p>
-          <div class="tags"><span>pd.merge</span><span>join types</span><span>key mismatches</span></div>
-          <div class="out"><b>Case study —</b> which customer segment has the highest average order value?</div>
-        </div></div>
-        <div class="sess"><div class="sdot">1.5</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-synth"></i>Synthesis</span><span class="sid">Session 1.5</span></div>
-          <h3>Weekly project: the EDA report</h3>
-          <p>Clean, merge, then produce three charts that each answer a specific question, with a two-sentence plain-language takeaway for each.</p>
-          <div class="tags"><span>matplotlib</span><span>seaborn</span><span>storytelling</span></div>
-          <div class="out"><b>Deliverable —</b> a short exploratory data analysis report.</div>
-        </div></div>
-      </div>
-    </div>
+    </article>
 
-    <!-- WEEK 2 -->
-    <div class="week w2" id="week-2">
-      <div class="week-head">
-        <div class="week-num"><small>Week</small><b>2</b></div>
-        <div>
-          <h2>Querying at scale &amp; spotting the unusual</h2>
-          <p>Move beyond a single table with SQL, then learn to flag anomalies systematically instead of eyeballing them.</p>
-          <span class="ds-chip"><i style="background:var(--indigo)"></i>Retail transactions</span>
-        </div>
+    <article class="wk" id="week-3" style="--wc:var(--amber)">
+      <header class="wk-head"><div class="week-num"><small>Week</small><b>3</b></div>
+        <div><h3>Machine learning &amp; the full pipeline</h3><p>Let the computer find the pattern, then put everything together in a project with no hand-holding.</p><span class="ds-chip"><i style="background:var(--amber)"></i>Retail transactions + E-commerce customers</span></div></header>
+      <div class="wk-cols">
+        <div><h4>You will learn</h4><ul class="wk-list"><li>Train/test splits, overfitting and data leakage</li><li>Fitting and reading a logistic-regression model with scikit-learn</li><li>Choosing a threshold from the cost of each kind of mistake</li><li>Defining and predicting customer churn (recency, frequency, spend)</li><li>Writing up results and limitations honestly</li></ul>
+          <h4>You will build</h4><p class="wk-build">An end-to-end fraud-detection engine on a raw 20,000-transaction export, with a findings note.</p></div>
+        <div><h4>Sessions</h4><ul class="wk-sess"><li><a href="learn/#/s/3.1"><span class="sn">3.1</span>From rules to learning<em>Theory</em></a></li><li><a href="learn/#/s/3.2"><span class="sn">3.2</span>Your first model with scikit-learn<em>Skill-building</em></a></li><li><a href="learn/#/s/3.3"><span class="sn">3.3</span>Threshold tuning<em>Sandbox</em></a></li><li><a href="learn/#/s/3.4"><span class="sn">3.4</span>Predicting customer churn<em>Case study</em></a></li><li><a href="learn/#/s/3.5"><span class="sn">3.5</span>Capstone: the fraud-detection engine<em>Synthesis</em></a></li></ul></div>
       </div>
-      <div class="trail">
-        <div class="sess"><div class="sdot">2.1</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-theory"></i>Theory</span><span class="sid">Session 2.1</span></div>
-          <h3>Why SQL, and why anomalies are hard</h3>
-          <p>When a problem outgrows a spreadsheet or a single DataFrame. What anomaly detection really means, and why naive thresholds over- or under-flag.</p>
-          <div class="tags"><span>SQL vs pandas</span><span>false positives</span><span>false negatives</span></div>
-        </div></div>
-        <div class="sess"><div class="sdot">2.2</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-skill"></i>Skill-building</span><span class="sid">Session 2.2</span></div>
-          <h3>SQL fundamentals</h3>
-          <p>SELECT, WHERE, GROUP BY, ORDER BY, and inner versus left joins, run from Python through an in-browser SQLite sandbox.</p>
-          <div class="tags"><span>SELECT / WHERE</span><span>GROUP BY</span><span>joins</span></div>
-          <div class="out"><b>Activity —</b> write queries against a 3-table database: customers, transactions, merchants.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">2.3</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-sandbox"></i>Sandbox</span><span class="sid">Session 2.3</span></div>
-          <h3>Build a rule-based fraud detector</h3>
-          <p>Combine amount, hour, device and location signals into a rule that flags suspicious transactions. Starter scaffold with a TODO condition for you to write.</p>
-          <div class="tags"><span>rule design</span><span>precision</span><span>recall</span><span>F1</span></div>
-          <div class="out"><b>Auto-graded —</b> scored on precision, recall and F1 against held-out labels.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">2.4</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-case"></i>Case study</span><span class="sid">Session 2.4</span></div>
-          <h3>z-score and IQR in practice</h3>
-          <p>Formal outlier methods on a different real dataset, such as shipping delivery times, where the obvious rule from 2.3 doesn't transfer. You have to adapt the technique, not recall it.</p>
-          <div class="tags"><span>z-score</span><span>IQR</span><span>method comparison</span></div>
-          <div class="out"><b>Case study —</b> compare which method flags more sensibly for this data, and explain why.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">2.5</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-synth"></i>Synthesis</span><span class="sid">Session 2.5</span></div>
-          <h3>Weekly project: the detection report</h3>
-          <p>Pull the data with SQL, apply this week's detection techniques, and produce a ranked list of the most suspicious transactions with a short written rationale for the top five.</p>
-          <div class="tags"><span>SQL + Python</span><span>ranking</span><span>written rationale</span></div>
-          <div class="out"><b>Deliverable —</b> a query and detection script, plus a short findings note.</div>
-        </div></div>
-      </div>
-    </div>
-
-    <!-- WEEK 3 -->
-    <div class="week w3" id="week-3">
-      <div class="week-head">
-        <div class="week-num"><small>Week</small><b>3</b></div>
-        <div>
-          <h2>Machine learning &amp; the full pipeline</h2>
-          <p>Understand what a model is actually doing, evaluate it properly, then run an entire pipeline with less hand-holding each day.</p>
-          <span class="ds-chip"><i style="background:var(--indigo)"></i>Transactions <i style="background:var(--red);margin-left:6px"></i>E-commerce</span>
-        </div>
-      </div>
-      <div class="trail">
-        <div class="sess"><div class="sdot">3.1</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-theory"></i>Theory</span><span class="sid">Session 3.1</span></div>
-          <h3>What a model is doing</h3>
-          <p>Supervised versus unsupervised learning in plain terms. Train/test splits and why they matter. Why Week 2's precision, recall and F1 score models, not just rules.</p>
-          <div class="tags"><span>supervised / unsupervised</span><span>train/test split</span><span>evaluation</span></div>
-        </div></div>
-        <div class="sess"><div class="sdot">3.2</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-skill"></i>Skill-building</span><span class="sid">Session 3.2</span></div>
-          <h3>Your first classifier</h3>
-          <p>Logistic regression with scikit-learn: fit, predict, evaluate.</p>
-          <div class="tags"><span>scikit-learn</span><span>logistic regression</span></div>
-          <div class="out"><b>Activity —</b> train a model on the Week 2 transactions: the same problem, now solved without hand-written rules.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">3.3</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-sandbox"></i>Sandbox</span><span class="sid">Session 3.3</span></div>
-          <h3>Model versus rules</h3>
-          <p>Tune a model's threshold and watch precision and recall trade off in real time, then compare against your own Week 2 rule.</p>
-          <div class="tags"><span>thresholds</span><span>precision/recall trade-off</span></div>
-          <div class="out"><b>Auto-graded —</b> your model's F1 is compared with your Week 2 rule-based score.</div>
-        </div></div>
-        <div class="sess"><div class="sdot">3.4</div><div class="card">
-          <div class="card-top"><span class="badge"><i class="c-case"></i>Case study</span><span class="sid">Session 3.4</span></div>
-          <h3>A second domain: predicting churn</h3>
-          <p>Apply the same classification workflow to the Week 1 e-commerce data. Less scaffolding: you choose the features, not just fill in a TODO.</p>
-          <div class="tags"><span>feature selection</span><span>churn</span><span>transfer</span></div>
-          <div class="out"><b>Case study —</b> train and evaluate a churn model, then explain what it got wrong and why you think so.</div>
-        </div></div>
-        <div class="sess"><div class="sdot final">3.5</div><div class="card final">
-          <div class="card-top"><span class="badge"><i class="c-synth"></i>Final capstone</span><span class="sid">Session 3.5</span></div>
-          <h3>The full pipeline, on your own</h3>
-          <p>A larger, messier version of the transactions data and no session prompts. Clean, explore, query, detect or model, evaluate and report, entirely independently.</p>
-          <div class="tags"><span>end to end</span><span>unscaffolded</span><span>stakeholder report</span></div>
-          <div class="out"><b>Deliverable —</b> an end-to-end notebook and a one-page findings writeup for a stakeholder.</div>
-        </div></div>
-      </div>
-    </div>
-
-  </div>
-</section>
-
+    </article>
+</div></section>
 <section class="cta" id="enroll">
   <div class="wrap">
     <div class="cta-box">
-      <h2>Ready to see if you're set for Week 1?</h2>
-      <a href="#readiness" class="btn">Check your readiness</a>
+      <h2>Ready to start?</h2>
+      <div class="cta-row"><a href="learn/#/s/0" class="btn">Check your readiness</a><a href="learn/" class="btn">Start Week 1</a></div>
     </div>
   </div>
 </section>
