@@ -65,6 +65,7 @@
     return { txt: (p >= 0 ? "+" : "−") + Math.abs(p).toFixed(d == null ? 1 : d) + "%", cls: p >= 0 ? "pos" : "neg" };
   }
   const dSpan = (x) => '<span class="' + x.cls + '">' + x.txt + "</span>";
+  Tools._line = lineChart; Tools._select = select;
 
   /* =====================================================================
      Web Analytics
