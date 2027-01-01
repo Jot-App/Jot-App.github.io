@@ -263,7 +263,7 @@
           el("label", { class: "ah-opt" }, el("input", { type: "radio", name: "d-" + cid + "-" + task.id, value: o.id }), el("span", { html: o.text })))) : null;
       const wc = el("div", { class: "ah-wc" }, "0 words");
       ta.addEventListener("input", () => { const n = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; wc.textContent = n + " words" + (task.minWords ? " (minimum " + task.minWords + ")" : ""); });
-      body.append(sel, ta, wc);
+      if (sel) body.append(sel); body.append(ta, wc);
       input = {
         get: () => ({ text: ta.value, decision: sel ? (sel.querySelector("input:checked") || {}).value || null : null }),
         set: (v) => { if (v) { ta.value = v.text || ""; if (sel && v.decision) { const c = sel.querySelector('input[value="' + v.decision + '"]'); if (c) c.checked = true; } ta.dispatchEvent(new Event("input")); } },
