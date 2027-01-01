@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab: data science cases | aitahub</title>
+<meta name="description" content="Work real data science briefs in a browser notebook with SQL, Python and a data catalog. Cases get harder as your skills grow.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/ah.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="../" aria-label="aitahub home"><img src="../shared/logo.svg" alt="aitahub"></a>
+  <a class="tname" href="#/">lab</a>
+  <span class="crumb" id="crumb"></span>
+  <nav class="sp"><a href="../studio/">Studio (Marketing)</a><a href="../passport/">My passport</a><a href="../employers/">For employers</a></nav>
+</header>
+<main id="main" tabindex="-1"></main>
+<div class="statusbar"><span class="st" id="pystate" data-s="idle">python: not started</span><span>pandas · numpy · scikit-learn · sqlite</span><span style="margin-left:auto">progress saved in this browser</span></div>
+<script src="../shared/core.js"></script>
+<script src="../shared/catalog.js"></script>
+<script src="runner.js"></script>
+<script src="lab.js"></script>
+<script src="cases/ds1.js"></script>
+<script src="cases/ds3.js"></script>
+<script>AH.labStart();</script>
+</body>
+</html>

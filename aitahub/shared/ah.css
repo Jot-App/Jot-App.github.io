@@ -1,0 +1,85 @@
+/* Shared component styles for task cards, tabs, tables, dials. Themed through CSS variables set by each track. */
+.ah-chip{display:inline-block;font-size:11px;font-weight:500;padding:2px 9px;border-radius:20px;background:var(--chip-bg,rgba(0,0,0,.06));color:var(--chip-ink,var(--muted));white-space:nowrap}
+.ah-chip.skill{background:var(--skill-bg,var(--chip-bg));}
+.ah-dials{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.ah-dial{display:flex;flex-direction:column;gap:5px}
+.ah-dial-n{font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+.ah-dial-bar{display:flex;gap:3px}
+.ah-dial-bar i{flex:1;height:6px;border-radius:3px;background:var(--line)}
+.ah-dial-bar i.on{background:var(--accent)}
+.ah-btn{font:inherit;font-size:13px;font-weight:600;border-radius:var(--btn-radius,10px);padding:8px 16px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;transition:transform .08s,background .15s}
+.ah-btn:hover:not(:disabled){transform:translateY(-1px)}
+.ah-btn:disabled{opacity:.5;cursor:default}
+.ah-btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
+.ah-btn.ghost{background:transparent}
+.ah-toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--ink);color:var(--paper,#fff);padding:10px 18px;border-radius:30px;font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:.25s;z-index:100}
+.ah-toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---- task card ---- */
+.ah-task{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius,14px);padding:18px 20px;margin:0 0 14px}
+.ah-task.done{border-color:var(--good)}
+.ah-task-h{display:flex;gap:12px;align-items:flex-start}
+.ah-task-n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--accent);color:var(--accent-ink,#fff);font-size:12px;font-weight:700;display:grid;place-items:center;margin-top:1px}
+.ah-task.done .ah-task-n{background:var(--good)}
+.ah-task-p{font-size:14.5px;line-height:1.55}
+.ah-task-p p{margin:0 0 6px}
+.ah-task-b{margin:12px 0 0 38px}
+.ah-task-f{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 0 38px}
+.ah-skills{display:flex;flex-wrap:wrap;gap:5px;margin-left:auto}
+.ah-opts{display:flex;flex-direction:column;gap:7px}
+.ah-opts.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}
+.ah-opt{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13.5px;background:var(--panel2,transparent)}
+.ah-opt:hover{border-color:var(--accent)}
+.ah-opt input{margin-top:3px;accent-color:var(--accent)}
+.ah-numrow{display:flex;align-items:center;gap:8px}
+.ah-aff{font-size:13px;color:var(--muted)}
+.ah-num,.ah-date,.ah-memo{font:inherit;font-size:14px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;background:var(--panel2,var(--panel));color:var(--ink);max-width:100%}
+.ah-num{width:180px}
+.ah-memo{width:100%;line-height:1.55;resize:vertical;display:block}
+.ah-num:focus,.ah-date:focus,.ah-memo:focus{outline:2px solid var(--accent);outline-offset:1px}
+.ah-wc{font-size:12px;color:var(--muted);margin-top:4px}
+.ah-decision{margin-bottom:12px}
+.ah-dq{font-weight:600;font-size:13.5px;margin-bottom:7px}
+.ah-note{font-size:12px;color:var(--muted);font-weight:400}
+.ah-fb{margin:12px 0 0 38px;font-size:13.5px;border-radius:10px;display:none}
+.ah-fb.ok,.ah-fb.no{display:block;padding:11px 14px}
+.ah-fb.ok{background:var(--good-bg,rgba(31,157,107,.12));border:1px solid var(--good)}
+.ah-fb.no{background:var(--bad-bg,rgba(214,64,79,.1));border:1px solid var(--bad)}
+.ah-fb p{margin:4px 0 0}
+.ah-fb-items{list-style:none;margin:6px 0 0;padding:0}
+.ah-fb-items li{margin:3px 0}
+.ah-fb-items li.ok{color:var(--good)}.ah-fb-items li.no{color:var(--bad)}
+.ah-model{margin-top:10px;padding:10px 12px;border-left:3px solid var(--accent);background:var(--panel2,rgba(0,0,0,.03));font-size:13px;border-radius:0 8px 8px 0}
+.ah-hints{margin:10px 0 0 38px;display:flex;flex-direction:column;gap:6px}
+.ah-hint{font-size:13px;padding:8px 12px;border-radius:9px;background:var(--panel2,rgba(0,0,0,.04));border:1px dashed var(--line);display:flex;gap:10px}
+.ah-hint b{flex:0 0 auto;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--accent);padding-top:2px}
+.ah-hint.answer{border-style:solid;border-color:var(--warn,#EB9439)}
+.ah-hint.answer b{color:var(--warn,#EB9439)}
+.ah-alloc{border-collapse:collapse;width:100%;font-size:13px}
+.ah-alloc th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);text-align:left;padding:4px 8px;font-weight:600}
+.ah-alloc th.r,.ah-alloc td.r{text-align:right}
+.ah-alloc td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:middle}
+.ah-alloc .ah-num{width:140px}
+.ah-alloc-status{margin-top:8px;font-size:13px;font-weight:600}
+.ah-alloc-status.ok{color:var(--good)}.ah-alloc-status.bad{color:var(--bad)}
+
+/* ---- tabs ---- */
+.ah-tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:thin}
+.ah-tab{font:inherit;font-size:13px;font-weight:500;padding:9px 14px;border:0;background:transparent;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.ah-tab:hover{color:var(--ink)}
+.ah-tab.on{color:var(--ink);border-bottom-color:var(--accent);font-weight:600}
+.ah-tab-i{font-size:14px}
+.ah-panel[hidden]{display:none}
+
+/* ---- tables ---- */
+.ah-scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.ah-tbl{border-collapse:collapse;width:100%;font-size:12.5px;font-variant-numeric:tabular-nums}
+.ah-tbl th{position:sticky;top:0;background:var(--panel2,var(--panel));text-align:left;font-size:11px;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);padding:8px 10px;border-bottom:1px solid var(--line);cursor:pointer;white-space:nowrap;user-select:none}
+.ah-tbl th.r,.ah-tbl td.r{text-align:right}
+.ah-tbl th.sorted{color:var(--ink)}
+.ah-tbl td{padding:7px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.ah-tbl tr:last-child td{border-bottom:0}
+.ah-tbl tbody tr:hover{background:var(--hover,rgba(0,0,0,.03))}
+.ah-tbl .neg{color:var(--bad)}.ah-tbl .pos{color:var(--good)}
+.ah-tbl tr.total td{font-weight:700;background:var(--panel2,transparent)}
+@media (max-width:700px){.ah-dials{grid-template-columns:repeat(3,minmax(0,1fr))}.ah-task-b,.ah-task-f,.ah-fb,.ah-hints{margin-left:0}.ah-skills{margin-left:0}}
