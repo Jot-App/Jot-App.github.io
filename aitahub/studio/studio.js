@@ -11,48 +11,40 @@
 
   function setCrumb(t) { crumb.textContent = t || ""; document.title = (t ? t + " · " : "") + "Studio · aitahub"; }
 
-  /* ---------------- home: the ladder ---------------- */
+  /* ---------------- home: the descent (depth tiers) ---------------- */
+  const TIERS = [
+    { name: "The Surface", blurb: "One tool, one clear question. Read a single report and say what it means." },
+    { name: "The Stream", blurb: "Two sources that must be joined or compared. Find out why, not just what." },
+    { name: "The Current", blurb: "Several tools that disagree. Reconcile them and make a call." },
+    { name: "The Core", blurb: "Everything at once, with real money on the line. Defend the plan." }
+  ];
+  const SEP = '<svg viewBox="0 0 1200 70" preserveAspectRatio="none"><defs><linearGradient id="sg" x1="0" x2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset=".5" stop-color="#18c8ff"/><stop offset="1" stop-color="#ff5ca8"/></linearGradient></defs><path d="M0 35 C 150 0, 300 70, 450 35 S 750 0, 900 35 S 1100 70, 1200 35" fill="none" stroke="url(#sg)" stroke-width="2.5" stroke-dasharray="2 9" stroke-linecap="round"/></svg>';
+  function heroArt() {
+    const rings = [[55, 0.9], [88, 0.7], [121, 0.55], [154, 0.4], [187, 0.3]].map((r, i) =>
+      '<g class="orb-g g' + i + '"><ellipse cx="250" cy="250" rx="' + r[0] * 1.15 + '" ry="' + r[0] * 0.92 + '" fill="none" stroke="url(#og)" stroke-width="1.6" stroke-dasharray="' + (i % 2 ? "3 7" : "1 0") + '" opacity="' + r[1] + '"/><circle cx="' + (250 + r[0] * 1.15) + '" cy="250" r="' + (5 + (4 - i)) + '" fill="' + ["#7c5cff", "#18c8ff", "#ff5ca8", "#ffb020", "#22d3a7"][i] + '" class="dot"/></g>').join("");
+    return '<svg class="orbits" viewBox="0 0 500 500" role="img" aria-label="Decorative orbits of data"><defs><linearGradient id="og" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#18c8ff"/></linearGradient><radialGradient id="core"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#b9a6ff"/><stop offset="1" stop-color="#7c5cff" stop-opacity="0"/></radialGradient></defs><circle cx="250" cy="250" r="110" fill="url(#core)" class="pulse"/>' + rings + "</svg>";
+  }
   function home() {
     setCrumb("");
-    const cat = AH.CATALOG.dm;
-    const ev = AH.evidence();
-    const cleared = cat.filter((m) => AH.CASES[m.id] && AH.caseState(m.id).done).length;
-    const wrap = el("div", {});
-    wrap.append(el("section", { class: "hero" }, el("div", { class: "hero-in" },
-      el("span", { class: "kicker" }, el("span", { class: "dots" }, el("i"), el("i"), el("i")), "Studio · Digital Marketing"),
-      el("h1", { html: "Don't take a course.<br><em>Take the brief.</em>" }),
-      el("p", { class: "lead" }, "Each case is a real marketing problem at a fictional D2C coffee brand. You get the tools, the messy data and a stakeholder waiting on an answer. Cases climb from one tool to five, and from reading a report to defending a budget."),
-      el("div", { class: "sum" },
-        el("span", { class: "pill" }, el("b", {}, cleared + " of " + cat.length), " cases cleared"),
-        el("span", { class: "pill" }, el("b", {}, Object.keys(ev).filter((k) => AH.SKILLS[k] && AH.SKILLS[k].track === "dm").length + ""), " skills evidenced"),
-        el("span", { class: "pill" }, "No accounts, no credit card. Progress stays in this browser.")))));
-    const lad = el("div", { class: "ladder" });
-    cat.forEach((m) => {
-      const lv = AH.LEVELS[m.level - 1];
-      const c = AH.CASES[m.id];
-      let cta;
-      if (m.status === "live" && c) {
-        const p = AH.progress(c), st = AH.caseState(m.id);
-        cta = el("div", { class: "cta" },
-          el("a", { class: "btn grad", href: "#/c/" + m.id }, st.done ? "Revisit case" : p.done ? "Continue case" : "Start case", " →"),
-          el("span", { class: "status" + (st.done ? " done" : "") }, st.done ? "✓ Cleared" : p.done + " of " + p.total + " checkpoints"));
-      } else {
-        cta = el("div", { class: "cta" }, el("a", { class: "btn light", href: "#/c/" + m.id }, "Preview the brief"), el("span", { class: "status" }, "Coming soon"));
-      }
-      lad.append(el("div", { class: "rung" },
-        el("div", { class: "lv" }, el("div", { class: "n" }, "L" + m.level), el("div", { class: "t" }, lv.name)),
-        el("article", { class: "card" + (m.status === "live" ? "" : " soon") },
-          el("div", { class: "meta" }, AH.ui.chip(m.role), el("span", {}, m.company), el("span", {}, "· about " + m.minutes + " min")),
-          el("h2", {}, m.title),
-          el("p", { class: "tagline" }, m.tagline),
-          el("div", { class: "toolrow" }, m.tools.map((t) => el("span", { class: "tool" }, AH.TOOLS[t]))),
-          AH.ui.dials(m.dials), cta)));
-    });
-    wrap.append(lad);
-    wrap.append(el("div", { class: "passlink" }, el("div", { class: "passbox" },
-      el("div", {}, el("b", {}, "Your skills passport"), el("br"), el("span", {}, "See which skills you have evidenced, at which level, and what the next rung needs.")),
+    const cat = AH.CATALOG.dm, ev = AH.evidence();
+    const live = cat.filter((m) => m.status === "live" && AH.CASES[m.id]);
+    const cleared = live.filter((m) => AH.caseState(m.id).done).length;
+    const skillsN = Object.keys(ev).filter((k) => AH.SKILLS[k] && AH.SKILLS[k].track === "dm").length;
+    const hero = el("section", { class: "hero2" }, el("div", { class: "in" },
+      el("div", { class: "copy" },
+        el("span", { class: "kicker" }, el("span", { class: "dots" }, el("i"), el("i"), el("i")), "Studio · Digital Marketing"),
+        el("h1", { html: "Dive into the data.<br><em>Work your way down.</em>" }),
+        el("p", { class: "lead" }, "Every challenge is a real marketing problem at a fictional D2C coffee brand: a stakeholder, a set of tools, messy numbers. Start at the surface with one tool. The deeper you go, the more sources you juggle."),
+        el("div", { class: "sum" },
+          el("span", { class: "pill" }, el("b", {}, cleared + " of " + live.length), " challenges cleared"),
+          el("span", { class: "pill" }, el("b", {}, skillsN + ""), " skills evidenced"),
+          el("span", { class: "pill" }, "No accounts. Progress stays in this browser."))),
+      el("div", { class: "art", html: heroArt() })));
+    const hub = AH.renderHub("dm", { hero, tiers: TIERS, depthWord: "Layer", sepHTML: SEP });
+    hub.append(el("div", { class: "passlink" }, el("div", { class: "passbox" },
+      el("div", {}, el("b", {}, "Your skills passport"), el("br"), el("span", {}, "See which skills you have evidenced, at which depth, and what the next layer needs.")),
       el("a", { class: "btn", href: "../passport/" }, "Open passport →"))));
-    main.replaceChildren(wrap);
+    main.replaceChildren(hub);
     window.scrollTo(0, 0);
   }
 
@@ -137,7 +129,7 @@
         el("div", { class: "row", style: "display:flex;flex-wrap:wrap;gap:6px;margin-top:10px" }, meta.skills.map((s) => AH.ui.chip(AH.SKILLS[s] ? AH.SKILLS[s].name : s, "skill"))),
         el("div", { class: "preview-note", style: "margin-top:22px" }, "This case is still being built. Clear the live cases first, then ask for this one to be next: ",
           el("a", { href: "mailto:amit@madhatcomm.in?subject=" + encodeURIComponent("aitahub Studio: I want the case \"" + meta.title + "\"") }, "tell us you want it"), "."),
-        el("p", { style: "margin-top:18px" }, el("a", { class: "btn light", href: "#/" }, "← Back to the ladder"))));
+        el("p", { style: "margin-top:18px" }, el("a", { class: "btn light", href: "#/" }, "← Back to the descent"))));
     main.replaceChildren(w);
     window.scrollTo(0, 0);
   }

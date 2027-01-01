@@ -260,37 +260,52 @@
   };
   AH.LabTools.msg = (who, when, html, me) => '<div class="msg' + (me ? " me" : "") + '"><b>' + esc(who) + "</b><small>" + esc(when) + "</small>" + html + "</div>";
 
-  /* ---------------- home ---------------- */
+  /* ---------------- home: descending the machine (depth tiers) ---------------- */
+  const TIERS = [
+    { name: "The Workshop", blurb: "One table, one tool, one clear question. Learn to look before you touch." },
+    { name: "The Foundry", blurb: "Two sources to join and a baseline to beat. Forge features, not guesses." },
+    { name: "The Engine Room", blurb: "A warehouse, a notebook, a catalog and a ticket thread. Build a model and defend its threshold." },
+    { name: "The Vault", blurb: "A live system at stake. Monitor it, diagnose it, and decide." }
+  ];
+  /* a gear as an SVG path: teeth around a hub */
+  function gearPath(cx, cy, r, teeth, depth) {
+    const pts = [], n = teeth * 4, r2 = r - depth;
+    for (let i = 0; i < n; i++) {
+      const a = (i / n) * Math.PI * 2, rr = i % 4 === 0 || i % 4 === 1 ? r : r2;
+      pts.push((cx + Math.cos(a) * rr).toFixed(1) + " " + (cy + Math.sin(a) * rr).toFixed(1));
+    }
+    return "M" + pts.join("L") + "Z";
+  }
+  function gear(cx, cy, r, teeth, cls, spin) {
+    return '<g class="gear ' + cls + '" style="transform-origin:' + cx + "px " + cy + "px;animation-duration:" + spin + 's"><path d="' + gearPath(cx, cy, r, teeth, r * 0.16) + '" fill="url(#brass)" stroke="#5b3a12" stroke-width="2.2"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * 0.62 + '" fill="none" stroke="#5b3a12" stroke-width="2" opacity=".6"/><circle cx="' + cx + '" cy="' + cy + '" r="' + r * 0.22 + '" fill="#2b1a08" stroke="#e7b652" stroke-width="2"/>' +
+      [0, 1, 2, 3, 4, 5].map((i) => '<line x1="' + cx + '" y1="' + cy + '" x2="' + (cx + Math.cos((i * Math.PI) / 3) * r * 0.62).toFixed(1) + '" y2="' + (cy + Math.sin((i * Math.PI) / 3) * r * 0.62).toFixed(1) + '" stroke="#5b3a12" stroke-width="5" opacity=".75"/>').join("") + "</g>";
+  }
+  function heroArt() {
+    return '<svg class="machine" viewBox="0 0 520 420" role="img" aria-label="Decorative brass gears"><defs><linearGradient id="brass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3d081"/><stop offset=".45" stop-color="#c8923a"/><stop offset="1" stop-color="#7a4b14"/></linearGradient><linearGradient id="cop" x1="0" x2="1"><stop offset="0" stop-color="#e98a5a"/><stop offset="1" stop-color="#8d3f1c"/></linearGradient></defs>' +
+      gear(170, 230, 130, 14, "g1", 60) + gear(385, 120, 84, 10, "g2 rev", 38) + gear(420, 310, 62, 8, "g3", 29) + gear(90, 70, 46, 8, "g4 rev", 22) +
+      '<path d="M40 400 H480" stroke="url(#cop)" stroke-width="10" stroke-linecap="round"/><circle cx="60" cy="400" r="9" fill="#e7b652"/><circle cx="460" cy="400" r="9" fill="#e7b652"/></svg>';
+  }
+  const SEP = '<svg viewBox="0 0 1200 56" preserveAspectRatio="none"><path d="M0 28 H1200" stroke="#7a4b14" stroke-width="14"/><path d="M0 28 H1200" stroke="#c8923a" stroke-width="8"/><path d="M0 25 H1200" stroke="#f3d081" stroke-width="2" opacity=".7"/>' +
+    [80, 300, 520, 740, 960, 1140].map((x) => '<rect x="' + (x - 7) + '" y="14" width="14" height="28" rx="3" fill="#8d3f1c" stroke="#3a1d08" stroke-width="2"/><circle cx="' + x + '" cy="28" r="3" fill="#f3d081"/>').join("") + "</svg>";
   function home() {
     setCrumb("");
     const cat = AH.CATALOG.ds, ev = AH.evidence();
-    const cleared = cat.filter((m) => AH.CASES[m.id] && AH.caseState(m.id).done).length;
-    const wrap = el("div", {});
-    wrap.append(el("section", { class: "hero" }, el("div", { class: "hero-in" },
-      el("div", { class: "kicker" }, "lab · data science · ", el("b", {}, "python + sql in your browser")),
-      el("h1", { html: "Skip the tutorial.<br><em>Ship the analysis.</em>" }),
-      el("p", { class: "lead" }, "Each case is a ticket from a real-sounding team: messy tables, a warehouse, a data catalog and a stakeholder with a budget. Write real Python and SQL, get checked against the data, and climb from cleaning a CSV to choosing a threshold the business can afford."),
-      el("div", { class: "sum" },
-        el("span", { class: "pill" }, el("b", {}, cleared + "/" + cat.length), " cases cleared"),
-        el("span", { class: "pill" }, el("b", {}, Object.keys(ev).filter((k) => AH.SKILLS[k] && AH.SKILLS[k].track === "ds").length + ""), " skills evidenced"),
-        el("span", { class: "pill" }, "runs locally in your browser · nothing to install")))));
-    const lad = el("div", { class: "ladder" });
-    cat.forEach((m) => {
-      const lv = AH.LEVELS[m.level - 1], c = AH.CASES[m.id];
-      let cta;
-      if (m.status === "live" && c) {
-        const p = AH.progress(c), st = AH.caseState(m.id);
-        cta = el("div", { class: "cta" }, el("a", { class: "btn", href: "#/c/" + m.id }, st.done ? "Revisit case" : p.done ? "Continue case" : "Open ticket", " →"), el("span", { class: "status" + (st.done ? " done" : "") }, st.done ? "✓ cleared" : p.done + "/" + p.total + " checkpoints"));
-      } else cta = el("div", { class: "cta" }, el("a", { class: "btn light", href: "#/c/" + m.id }, "Preview the ticket"), el("span", { class: "status" }, "coming soon"));
-      lad.append(el("div", { class: "rung" }, el("div", { class: "lv" }, el("div", { class: "n" }, "L" + m.level), el("div", { class: "t" }, lv.name)),
-        el("article", { class: "card" + (m.status === "live" ? "" : " soon") },
-          el("div", { class: "meta" }, AH.ui.chip(m.role), el("span", {}, m.company), el("span", {}, "· ~" + m.minutes + " min")),
-          el("h2", {}, m.title), el("p", { class: "tagline" }, m.tagline),
-          el("div", { class: "toolrow" }, m.tools.map((t) => el("span", { class: "tool" }, AH.TOOLS[t]))), AH.ui.dials(m.dials), cta)));
-    });
-    wrap.append(lad);
-    wrap.append(el("div", { class: "passlink" }, el("div", { class: "passbox" }, el("div", {}, el("b", {}, "Skills passport"), el("br"), el("span", {}, "Which skills you have evidenced, at which level, and what the next rung needs.")), el("a", { class: "btn", href: "../passport/" }, "Open passport →"))));
-    main.replaceChildren(wrap); window.scrollTo(0, 0);
+    const live = cat.filter((m) => m.status === "live" && AH.CASES[m.id]);
+    const cleared = live.filter((m) => AH.caseState(m.id).done).length;
+    const skillsN = Object.keys(ev).filter((k) => AH.SKILLS[k] && AH.SKILLS[k].track === "ds").length;
+    const hero = el("section", { class: "hero2" }, el("div", { class: "in" },
+      el("div", { class: "copy" },
+        el("div", { class: "kicker" }, "lab · data science · ", el("b", {}, "python + sql, run in your browser")),
+        el("h1", { html: "Wind it up.<br><em>Make the machine think.</em>" }),
+        el("p", { class: "lead" }, "Every challenge is a ticket from a working team: messy tables, a warehouse, a data catalog and someone waiting on an answer. Start in the workshop with one table. Descend deeper and the machinery multiplies."),
+        el("div", { class: "sum" },
+          el("span", { class: "pill" }, el("b", {}, cleared + " / " + live.length), " challenges cleared"),
+          el("span", { class: "pill" }, el("b", {}, skillsN + ""), " skills evidenced"),
+          el("span", { class: "pill" }, "nothing to install"))),
+      el("div", { class: "art", html: heroArt() })));
+    const hub = AH.renderHub("ds", { hero, tiers: TIERS, depthWord: "Deck", sepHTML: SEP });
+    hub.append(el("div", { class: "passlink" }, el("div", { class: "passbox" }, el("div", {}, el("b", {}, "Skills passport"), el("br"), el("span", {}, "Which skills you have evidenced, at which depth, and what the next deck needs.")), el("a", { class: "btn", href: "../passport/" }, "Open passport →"))));
+    main.replaceChildren(hub); window.scrollTo(0, 0);
   }
 
   /* ---------------- case view ---------------- */

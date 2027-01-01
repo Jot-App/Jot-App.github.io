@@ -96,6 +96,7 @@
     kids.flat().forEach((c) => { if (c != null) e.append(c.nodeType ? c : document.createTextNode(c)); });
     return e;
   };
+  const EX = (t, ...a) => (typeof t.explain === "function" ? t.explain(...a) : t.explain || "");
   AH.inr = function (n, d) { return "₹ " + Number(n).toLocaleString("en-IN", { maximumFractionDigits: d || 0, minimumFractionDigits: d || 0 }); };
   AH.num = function (n, d) { return Number(n).toLocaleString("en-IN", { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: d == null ? 0 : d }); };
   AH.pct = function (n, d) { return (n >= 0 ? "" : "−") + Math.abs(n).toFixed(d == null ? 1 : d) + "%"; };
@@ -279,33 +280,33 @@
       if (T === "choice") {
         const want = task.correct(ctx);
         const ok = v === want;
-        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? task.explain(ctx) : "") : (v && task.why && task.why(v, ctx)) || "That is not what the data supports. Re-check the tool and try again." };
+        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? EX(task, ctx) : "") : (v && task.why && task.why(v, ctx)) || "That is not what the data supports. Re-check the tool and try again." };
       }
       if (T === "multi") {
         const want = new Set(task.correct(ctx)); const got = new Set(v || []);
         const missed = [...want].filter((x) => !got.has(x)).length, extra = [...got].filter((x) => !want.has(x)).length;
         const ok = !missed && !extra && got.size > 0;
-        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? task.explain(ctx) : "") : (got.size ? extra + " of your picks " + (extra === 1 ? "does" : "do") + " not fit and you missed " + missed + ". Re-read the criteria in the question." : "Pick at least one.") };
+        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? EX(task, ctx) : "") : (got.size ? extra + " of your picks " + (extra === 1 ? "does" : "do") + " not fit and you missed " + missed + ". Re-read the criteria in the question." : "Pick at least one.") };
       }
       if (T === "number") {
         if (v == null || isNaN(v)) return { ok: false, title: "Enter a number", msg: "" };
         const truth = task.truth(ctx);
         const ok = task.accept ? task.accept(v, ctx, truth) : AH.near(v, truth, task.tol || { rel: 0.01 });
-        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? task.explain(ctx, truth) : "") : (task.wrong ? task.wrong(v, ctx, truth) : "Your number is outside the accepted range. Re-check the date range, filters and the column you are reading.") };
+        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? EX(task, ctx, truth) : "") : (task.wrong ? task.wrong(v, ctx, truth) : "Your number is outside the accepted range. Re-check the date range, filters and the column you are reading.") };
       }
       if (T === "date") {
         if (!v) return { ok: false, title: "Pick a date", msg: "" };
         const truth = task.truth(ctx);
         const off = Math.abs(AH.daysBetween(v, truth));
         const ok = off <= (task.tolDays == null ? 1 : task.tolDays);
-        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? task.explain(ctx, truth) : "") : off <= 4 ? "Close, but the change started on a different day. Zoom the chart to a daily view for the affected segment only." : "That is not where the change starts. Filter to the affected segment and read the daily line." };
+        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? EX(task, ctx, truth) : "") : off <= 4 ? "Close, but the change started on a different day. Zoom the chart to a daily view for the affected segment only." : "That is not where the change starts. Filter to the affected segment and read the daily line." };
       }
       if (T === "alloc") {
         const total = task.total(ctx);
         const sum = Object.values(v).reduce((a, b) => a + b, 0);
         const items = [{ ok: sum === total, msg: "Total equals the budget (" + AH.inr(total) + ")" }].concat(task.rules(v, ctx));
         const ok = items.every((i) => i.ok);
-        return { ok, title: ok ? "Plan accepted" : "Plan breaks a rule", items, msg: ok && task.explain ? task.explain(ctx) : "" };
+        return { ok, title: ok ? "Plan accepted" : "Plan breaks a rule", items, msg: ok && task.explain ? EX(task, ctx) : "" };
       }
       if (T === "memo") {
         const text = v.text || "";
@@ -342,7 +343,7 @@
     /* restore */
     const s0 = st();
     if (s0 && s0.val !== undefined && s0.val !== null) { try { input.set(s0.val); } catch (e) { /* ignore */ } }
-    if (s0 && s0.ok) { feedback(fb, { ok: true, title: "Cleared", msg: task.explain && T !== "alloc" && T !== "memo" ? task.explain(ctx, task.truth ? task.truth(ctx) : undefined) : "" }); lockIfDone(); }
+    if (s0 && s0.ok) { feedback(fb, { ok: true, title: "Cleared", msg: task.explain && T !== "alloc" && T !== "memo" ? EX(task, ctx, task.truth ? task.truth(ctx) : undefined) : "" }); lockIfDone(); }
     renderHints();
     return wrap;
   };
