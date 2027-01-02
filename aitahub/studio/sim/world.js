@@ -145,7 +145,7 @@
         const emc = touches.filter((t) => t.type === "emailclick").sort((a, b) => a.ago - b.ago)[0];
         const claimEmailClick = emc ? emc.ref : null;
         /* last non-direct click (what web analytics reports) */
-        const clicks = touches.filter((t) => t.type === "adclick" || t.type === "emailclick" || t.type === "organic" || t.type === "referral").sort((a, b) => a.ago - b.ago || (R() < 0.5 ? -1 : 1));
+        const clicks = touches.filter((t) => t.type === "adclick" || t.type === "emailclick" || t.type === "organic" || t.type === "referral").map((t) => { t.tie = R(); return t; }).sort((a, b) => a.ago - b.ago || a.tie - b.tie);
         let lastCh = "Direct", lastRef = null;
         if (clicks.length) {
           const c = clicks[0];
