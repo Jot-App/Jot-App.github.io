@@ -85,6 +85,18 @@
       debriefBox.innerHTML = "";
       if (done) debriefBox.append(debrief(c, meta, ctx));
     }
+    function pinView(cid, tools, tabs) {
+      const panel = tabs.querySelector(".ah-panel:not([hidden])"); const tb = tabs.querySelector(".ah-tab.on");
+      if (!panel || !tb) return;
+      const tool = tools.find((t) => tb.textContent.indexOf(t.label) >= 0) || tools[0];
+      const f = {};
+      panel.querySelectorAll("label.sx-field").forEach((l) => { const sp = l.querySelector("span"), sel = l.querySelector("select"); if (sp && sel) f[sp.textContent.trim()] = sel.options[sel.selectedIndex] ? sel.options[sel.selectedIndex].text : sel.value; });
+      panel.querySelectorAll("input[type=date]").forEach((d) => { if (d.value) f[d.getAttribute("aria-label") || "Date"] = d.value; });
+      const on = panel.querySelector(".sx-pill.on"); if (on) f["Range"] = on.textContent.trim();
+      panel.querySelectorAll(".sx-kpi.on").forEach((k) => { const l = k.querySelector(".sx-kpi-l"); if (l) f["Metric"] = l.textContent.trim(); });
+      AH.pins.add(cid, { tool: tool.id, label: tool.label, f });
+      AH.ui.toast("Pinned: " + tool.label);
+    }
     c.tasks.forEach((t, i) => left.append(AH.ui.task(t, i + 1, { cid: id, level: meta.level, ctx, onChange: refresh })));
     left.append(debriefBox);
     left.append(el("p", { class: "ah-note", style: "margin-top:26px" }, "Grading runs in your browser, so this is practice mode. ", el("a", { href: "#/c/" + id, onclick: (e) => { e.preventDefault(); if (confirm("Reset your answers for this case?")) { AH.resetCase(id); caseView(id); } } }, "Reset this case")));
@@ -92,7 +104,8 @@
     const tools = c.tools(ctx);
     const tabs = AH.ui.tabs(tools);
     const right = el("div", { class: "right" }, el("div", { class: "window" },
-      el("div", { class: "wbar" }, el("span", { class: "dots" }, el("i"), el("i"), el("i")), el("span", { class: "wt" }, "Workspace · " + meta.company.split(" (")[0] + " · " + tools.length + (tools.length === 1 ? " tool" : " tools"))), tabs));
+      el("div", { class: "wbar" }, el("span", { class: "dots" }, el("i"), el("i"), el("i")), el("span", { class: "wt" }, "Workspace · " + meta.company.split(" (")[0] + " · " + tools.length + (tools.length === 1 ? " tool" : " tools")),
+        c.tasks.some((t) => t.type === "evidence") ? el("button", { class: "pinbtn", type: "button", title: "Keep the current view as evidence", onclick: () => pinView(id, tools, tabs) }, "📌 Pin this view") : null), tabs));
     main.replaceChildren(el("div", { class: "case" }, left, right));
     tabs.show(tools[0].id);
     refresh();

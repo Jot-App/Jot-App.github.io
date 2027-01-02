@@ -148,6 +148,25 @@
         el("span", { class: "ah-dial-bar" }, [1, 2, 3, 4, 5].map((k) => el("i", { class: k <= dials[i] ? "on" : "" }))))));
   };
 
+  /* From Level 2 up a task may carry `ask`: the goal only, with no tool names, filters or steps. */
+  U.promptFor = function (task, ctx, level) {
+    const p = level >= 2 && task.ask ? task.ask : task.prompt;
+    return typeof p === "function" ? p(ctx) : p;
+  };
+  const norm = (s) => String(s || "").toLowerCase().replace(/[^a-z0-9₹%.\s-]/g, " ").replace(/\s+/g, " ").trim();
+  /* Evidence pins: per-case list of tool views the learner chose to keep as proof. */
+  AH.pins = {
+    list: (cid) => AH.caseState(cid).pins || [],
+    add(cid, p) { const cs = AH.caseState(cid); (cs.pins || (cs.pins = [])).push(p); AH.save && AH.save(); if (AH.pins.onChange) AH.pins.onChange(cid); },
+    remove(cid, i) { const cs = AH.caseState(cid); (cs.pins || []).splice(i, 1); AH.save && AH.save(); if (AH.pins.onChange) AH.pins.onChange(cid); }
+  };
+  /* True when pin p is from tool `tool` and every condition matches: conds = {"Channel": /paid social/i, ...}.
+     A condition key matches any recorded control whose label contains the key (case-insensitive). */
+  AH.pinMatch = function (p, tool, conds) {
+    if (p.tool !== tool) return false;
+    return Object.keys(conds || {}).every((k) => Object.keys(p.f || {}).some((fk) => fk.toLowerCase().indexOf(k.toLowerCase()) >= 0 && (conds[k] instanceof RegExp ? conds[k].test(p.f[fk]) : String(p.f[fk]) === String(conds[k]))));
+  };
+
   U.chip = function (text, cls) { return el("span", { class: "ah-chip " + (cls || "") }, text); };
 
   U.toast = function (msg) {
@@ -173,7 +192,7 @@
     const wrap = el("section", { class: "ah-task", id: "t-" + task.id });
     const head = el("header", { class: "ah-task-h" },
       el("span", { class: "ah-task-n" }, String(index)),
-      el("div", { class: "ah-task-p", html: typeof task.prompt === "function" ? task.prompt(ctx) : task.prompt }));
+      el("div", { class: "ah-task-p", html: U.promptFor(task, ctx, opts.level) }));
     const body = el("div", { class: "ah-task-b" });
     const fb = el("div", { class: "ah-fb", "aria-live": "polite" });
     const hintBox = el("div", { class: "ah-hints" });
@@ -257,9 +276,62 @@
         status.innerHTML = "Total " + AH.inr(sum) + " of " + AH.inr(total) + " · " + (diff === 0 ? "balanced" : diff > 0 ? AH.inr(diff) + " left to allocate" : AH.inr(-diff) + " over budget"); };
       tbl.addEventListener("input", upd); upd();
       input = { get: read, set: (v) => { tbl.querySelectorAll(".ah-alloc-in").forEach((i) => { if (v && v[i.dataset.id] != null) i.value = v[i.dataset.id]; }); upd(); }, lock: (b) => tbl.querySelectorAll("input").forEach((i) => (i.disabled = b)) };
+    } else if (T === "text") {
+      const inp = el("input", { type: "text", class: "ah-text", placeholder: task.placeholder || "Type your answer", autocomplete: "off" });
+      body.append(inp);
+      input = { get: () => (inp.value.trim() === "" ? null : inp.value.trim()), set: (v) => (inp.value = v), lock: (b) => (inp.disabled = b) };
+    } else if (T === "plan") {
+      /* The learner builds their own investigation plan from a pool of steps (some irrelevant). */
+      const pool0 = task.steps(ctx), byId = {}; pool0.forEach((p) => (byId[p.id] = p));
+      const hash = (str) => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+      const pool = pool0.slice().sort((a, b) => hash(task.id + a.id) - hash(task.id + b.id)); /* fixed shuffle: the pool order must not give the sequence away */
+      let plan = [];
+      const availBox = el("div", { class: "ah-plan-pool" }), planBox = el("ol", { class: "ah-plan-list" });
+      const draw = () => {
+        availBox.innerHTML = ""; planBox.innerHTML = "";
+        pool.filter((p) => plan.indexOf(p.id) < 0).forEach((p) => availBox.append(el("button", { type: "button", class: "ah-plan-step", "data-id": p.id, onclick: () => { plan.push(p.id); draw(); } }, "+ " + p.text)));
+        if (!plan.length) planBox.append(el("li", { class: "ah-plan-empty" }, "Your plan is empty. Add steps from the pool, in the order you would do them."));
+        plan.forEach((id, i) => planBox.append(el("li", {}, el("span", {}, byId[id].text),
+          el("span", { class: "ah-plan-ctl" },
+            el("button", { type: "button", "aria-label": "Move up", onclick: () => { if (i > 0) { [plan[i - 1], plan[i]] = [plan[i], plan[i - 1]]; draw(); } } }, "↑"),
+            el("button", { type: "button", "aria-label": "Move down", onclick: () => { if (i < plan.length - 1) { [plan[i + 1], plan[i]] = [plan[i], plan[i + 1]]; draw(); } } }, "↓"),
+            el("button", { type: "button", "aria-label": "Remove", onclick: () => { plan.splice(i, 1); draw(); } }, "✕")))));
+      };
+      body.append(el("div", { class: "ah-plan-h" }, "Available steps"), availBox, el("div", { class: "ah-plan-h" }, "Your plan, in order"), planBox);
+      draw();
+      input = { get: () => plan.slice(), set: (v) => { plan = (v || []).filter((id) => byId[id]); draw(); }, lock: (b) => body.querySelectorAll("button").forEach((i) => (i.disabled = b)) };
+    } else if (T === "hypo") {
+      /* Hypothesis tree: for each candidate cause, say what the evidence shows. */
+      const hs = task.hypotheses(ctx);
+      const V = [["s", "Supported"], ["r", "Ruled out"], ["u", "Can't tell yet"]];
+      const rows = hs.map((h) => el("div", { class: "ah-hypo", "data-id": h.id }, el("div", { class: "ah-hypo-t", html: h.text }),
+        el("div", { class: "ah-hypo-v" }, V.map(([k, t]) => el("label", {}, el("input", { type: "radio", name: "h-" + cid + "-" + task.id + "-" + h.id, value: k }), el("span", {}, t))))));
+      body.append(...rows);
+      input = {
+        get: () => { const o = {}; rows.forEach((r) => { const c = r.querySelector("input:checked"); if (c) o[r.dataset.id] = c.value; }); return o; },
+        set: (v) => { rows.forEach((r) => { const k = v && v[r.dataset.id]; if (k) { const c = r.querySelector('input[value="' + k + '"]'); if (c) c.checked = true; } }); },
+        lock: (b) => body.querySelectorAll("input").forEach((i) => (i.disabled = b))
+      };
+    } else if (T === "evidence") {
+      /* Evidence board: pins captured from the tools, plus a one-line claim. */
+      const list = el("div", { class: "ah-pins" });
+      const claim = el("textarea", { class: "ah-memo", rows: 3, placeholder: task.placeholder || "In one or two sentences, what do these pins show?" });
+      const draw = () => {
+        list.innerHTML = "";
+        const ps = AH.pins.list(cid);
+        if (!ps.length) list.append(el("div", { class: "ah-plan-empty" }, "No pins yet. Open a tool, set the view that proves your point, then press “📌 Pin this view” in the workspace bar."));
+        ps.forEach((p, i) => list.append(el("div", { class: "ah-pin" }, el("b", {}, p.label),
+          el("span", { class: "ah-pin-f" }, Object.keys(p.f || {}).map((k) => k + ": " + p.f[k]).join(" · ") || "no filters"),
+          el("button", { type: "button", class: "ah-pin-x", "aria-label": "Remove pin", onclick: () => AH.pins.remove(cid, i) }, "✕"))));
+      };
+      const prev = AH.pins.onChange;
+      AH.pins.onChange = (c) => { if (prev) prev(c); if (c === cid) draw(); };
+      body.append(list, claim); draw();
+      input = { get: () => ({ pins: AH.pins.list(cid).slice(), text: claim.value }), set: (v) => { if (v && v.text) claim.value = v.text; }, lock: (b) => (claim.disabled = b) };
     } else if (T === "memo") {
       const ta = el("textarea", { class: "ah-memo", rows: task.rows || 9, placeholder: task.placeholder || "Write your memo here…" });
-      const sel = task.decision ? el("div", { class: "ah-decision" }, el("div", { class: "ah-dq" }, task.decision.q),
+      const useDec = task.decision && !(opts.level >= 3);
+      const sel = useDec ? el("div", { class: "ah-decision" }, el("div", { class: "ah-dq" }, task.decision.q),
         (typeof task.decision.options === "function" ? task.decision.options(ctx) : task.decision.options).map((o) =>
           el("label", { class: "ah-opt" }, el("input", { type: "radio", name: "d-" + cid + "-" + task.id, value: o.id }), el("span", { html: o.text })))) : null;
       const wc = el("div", { class: "ah-wc" }, "0 words");
@@ -308,11 +380,44 @@
         const ok = items.every((i) => i.ok);
         return { ok, title: ok ? "Plan accepted" : "Plan breaks a rule", items, msg: ok && task.explain ? EX(task, ctx) : "" };
       }
+      if (T === "text") {
+        if (!v) return { ok: false, title: "Type an answer", msg: "" };
+        const ok = task.accept ? !!task.accept(norm(v), ctx, v) : task.answers(ctx).some((a) => norm(a) === norm(v) || new RegExp("(^| )" + norm(a).replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "( |$)").test(norm(v)));
+        return { ok, title: ok ? "Correct" : "Not quite", msg: ok ? (task.explain ? EX(task, ctx) : "") : (task.wrong ? task.wrong(v, ctx) : "That is not what the data supports. Re-check the evidence and try again.") };
+      }
+      if (T === "plan") {
+        const r = task.rules(ctx), pool = task.steps(ctx), txt = (id) => (pool.find((p) => p.id === id) || {}).text || id, pos = (id) => v.indexOf(id);
+        const items = [];
+        r.required.forEach((id) => items.push({ ok: pos(id) >= 0, msg: "Includes: " + txt(id) }));
+        (r.order || []).forEach(([a, b]) => items.push({ ok: pos(a) >= 0 && pos(b) >= 0 && pos(a) < pos(b), msg: "“" + txt(a) + "” comes before “" + txt(b) + "”" }));
+        const bad = v.filter((id) => (r.forbidden || []).indexOf(id) >= 0);
+        items.push({ ok: !bad.length, msg: bad.length ? "Drop steps that would not help here: " + bad.map(txt).join("; ") : "No wasted steps" });
+        if (r.max) items.push({ ok: v.length <= r.max, msg: "At most " + r.max + " steps (you have " + v.length + ")" });
+        const ok = items.every((i) => i.ok) && v.length > 0;
+        return { ok, title: ok ? "A sound plan" : "The plan has gaps", items, msg: ok && task.explain ? EX(task, ctx) : "" };
+      }
+      if (T === "hypo") {
+        const want = task.verdicts(ctx), hs = task.hypotheses(ctx);
+        const unanswered = hs.filter((h) => !v[h.id]).length;
+        if (unanswered) return { ok: false, title: "Give every hypothesis a verdict", msg: unanswered + " still open." };
+        const wrong = hs.filter((h) => v[h.id] !== want[h.id]);
+        const ok = !wrong.length;
+        return { ok, title: ok ? "Every verdict matches the evidence" : wrong.length + " of " + hs.length + " verdicts don't match the evidence", msg: ok ? (task.explain ? EX(task, ctx) : "") : "Re-check the tools for the hypotheses you are least sure about. A verdict of “can't tell yet” is right only when the data genuinely doesn't decide it." };
+      }
+      if (T === "evidence") {
+        const ps = v.pins || [], words = (v.text || "").trim() ? v.text.trim().split(/\s+/).length : 0;
+        const items = [{ ok: ps.length >= 1 && ps.length <= (task.maxPins || 4), msg: "Between 1 and " + (task.maxPins || 4) + " pinned views (you have " + ps.length + ")" }];
+        task.need(ctx).forEach((n) => items.push({ ok: ps.some((p) => n.test(p)), msg: n.label }));
+        items.push({ ok: words >= (task.minWords || 12), msg: "A claim of at least " + (task.minWords || 12) + " words (you have " + words + ")" });
+        if (task.claim) task.claim(ctx).forEach((r) => items.push({ ok: !!r.test(v.text || ""), msg: r.label }));
+        const ok = items.every((i) => i.ok);
+        return { ok, title: ok ? "The evidence backs the claim" : "The evidence is incomplete", items, msg: ok && task.explain ? EX(task, ctx) : "" };
+      }
       if (T === "memo") {
         const text = v.text || "";
         const words = text.trim() ? text.trim().split(/\s+/).length : 0;
         const items = [];
-        if (task.decision) items.push({ ok: v.decision === task.decision.correct(ctx), msg: "Recommended action: " + (v.decision === task.decision.correct(ctx) ? "this is the action the evidence supports" : "not the best-supported action") });
+        if (task.decision && !(opts.level >= 3)) items.push({ ok: v.decision === task.decision.correct(ctx), msg: "Recommended action: " + (v.decision === task.decision.correct(ctx) ? "this is the action the evidence supports" : "not the best-supported action") });
         if (task.minWords) items.push({ ok: words >= task.minWords, msg: "At least " + task.minWords + " words (you have " + words + ")" });
         task.rubric(ctx).forEach((r) => items.push({ ok: !!r.test(text), msg: r.ok && r.test(text) ? r.ok : r.label }));
         const ok = items.every((i) => i.ok);
@@ -329,7 +434,7 @@
       const v = input.get();
       const res = evaluate(v);
       feedback(fb, res);
-      if (res.title === "Enter a number" || res.title === "Pick a date") return;
+      if (res.title === "Enter a number" || res.title === "Pick a date" || res.title === "Type an answer" || res.title === "Give every hypothesis a verdict") return;
       AH.record(cid, task.id, res, { hints: shown, revealed: shown >= hints().length && hints().length > 0, skills: task.skills, level: opts.level, val: v });
       lockIfDone();
       if (res.ok && task.model) {

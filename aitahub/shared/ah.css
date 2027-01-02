@@ -83,3 +83,24 @@
 .ah-tbl .neg{color:var(--bad)}.ah-tbl .pos{color:var(--good)}
 .ah-tbl tr.total td{font-weight:700;background:var(--panel2,transparent)}
 @media (max-width:700px){.ah-dials{grid-template-columns:repeat(3,minmax(0,1fr))}.ah-task-b,.ah-task-f,.ah-fb,.ah-hints{margin-left:0}.ah-skills{margin-left:0}}
+
+/* reasoning tasks */
+.ah-text{width:100%;max-width:420px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:transparent;color:inherit}
+.ah-plan-h{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.65;margin:10px 0 6px}
+.ah-plan-pool{display:flex;flex-direction:column;gap:6px}
+.ah-plan-step{text-align:left;padding:8px 12px;border:1px dashed var(--line);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.ah-plan-step:hover{border-style:solid}
+.ah-plan-list{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.ah-plan-list li{padding:6px 8px;border:1px solid var(--line);border-radius:10px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.ah-plan-list li.ah-plan-empty,.ah-plan-empty{list-style:none;border:none;opacity:.6;font-size:13px;padding:4px 0}
+.ah-plan-ctl{display:flex;gap:4px;flex:none}
+.ah-plan-ctl button,.ah-pin-x{border:1px solid var(--line);background:transparent;color:inherit;border-radius:6px;padding:2px 8px;cursor:pointer;font:inherit;font-size:12px}
+.ah-hypo{padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px}
+.ah-hypo-t{font-size:13.5px;margin-bottom:6px}
+.ah-hypo-v{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px}
+.ah-hypo-v label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.ah-pins{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.ah-pin{display:flex;gap:10px;align-items:center;padding:8px 12px;border:1px solid var(--line);border-radius:10px;font-size:13px}
+.ah-pin-f{opacity:.75;font-size:12px;flex:1}
+.pinbtn{margin-left:auto;border:1px solid var(--line);background:transparent;color:inherit;border-radius:999px;padding:4px 12px;font:inherit;font-size:12px;cursor:pointer}
+.pinbtn:hover{border-color:currentColor}

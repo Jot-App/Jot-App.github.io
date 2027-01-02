@@ -103,11 +103,19 @@
   }
 
   /* ---------- a code task (graded by a Python checker) ---------- */
+  /* From Level 3 the starter keeps only imports and data loading; the approach is the learner's. */
+  AH.openStarter = function (s) {
+    const lines = String(s || "").split("\n");
+    if (/sql\(|"""/.test(s)) return lines.filter((l) => /^\s*(import |from \S+ import )/.test(l)).concat(["", "# Your code here. Keep the result in the variable(s) the task names."]).join("\n");
+    const keep = lines.filter((l) => /^\s*(import |from \S+ import )/.test(l) || /read_csv\(/.test(l));
+    return keep.concat(["", "# Your code here. Keep the result in the variable(s) the task names."]).join("\n");
+  };
   function codeTask(c, t, idx, ctx, onChange) {
     const cid = c.id, level = c.level;
     const wrap = el("section", { class: "ah-task lab-task", id: "t-" + t.id });
-    wrap.append(el("header", { class: "ah-task-h" }, el("span", { class: "ah-task-n" }, String(idx)), el("div", { class: "ah-task-p", html: t.prompt })));
-    const starter = typeof t.starter === "function" ? t.starter(ctx) : t.starter;
+    wrap.append(el("header", { class: "ah-task-h" }, el("span", { class: "ah-task-n" }, String(idx)), el("div", { class: "ah-task-p", html: AH.ui.promptFor(t, ctx, level) })));
+    const starter0 = typeof t.starter === "function" ? t.starter(ctx) : t.starter;
+    const starter = level >= 3 ? AH.openStarter(starter0) : starter0;
     const saved = lsGet(kCode(cid, t.id));
     const ed = editor(saved != null ? saved : starter, false);
     wrap.append(el("div", { class: "ah-task-b" }, ed.wrap));
