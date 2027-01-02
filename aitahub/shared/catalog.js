@@ -16,6 +16,13 @@
   };
 
   AH.SKILLS = {
+    "experiment-design": { name: "Experiment design", track: "dm" },
+    "novelty-effects": { name: "Novelty effects", track: "dm" },
+    "sample-ratio": { name: "Sample ratio checks", track: "dm" },
+    "segment-effects": { name: "Segment effects", track: "dm" },
+    "peeking": { name: "Peeking and stopping rules", track: "dm" },
+    "paid-media": { name: "Paid media operation", track: "dm" },
+    "incrementality": { name: "Incrementality", track: "dm" },
     /* Digital marketing */
     "period-comparison": { name: "Period-over-period analysis", track: "dm" },
     "segmentation": { name: "Segment drill-down", track: "dm" },
@@ -163,6 +170,13 @@
         skills: ["cohort-retention", "segmentation", "data-literacy", "insight-memo"], file: "cases/dm2d.js"
       },
       {
+        id: "dm-2e", track: "dm", level: 2, status: "live", glyph: "🧪", title: "The Free-Shipping Banner", company: "Monsoon Roast",
+        role: "Growth Analyst", minutes: 40, tools: ["abtest"], dials: [2, 2, 3, 3, 3],
+        tagline: "Design an A/B test, run it week by week and find out what the early numbers were hiding.",
+        proves: "You can design a test with a guardrail, run it to plan and spot a novelty effect.",
+        skills: ["experiment-design", "hypothesis-testing", "novelty-effects", "decision-making"], file: "cases/dm2e.js"
+      },
+      {
         id: "dm-3", glyph: "✺", track: "dm", level: 3, status: "live", title: "Launch Week: Who Gets the Credit?", company: "Monsoon Roast",
         role: "Performance Marketing Lead", minutes: 60, tools: ["analytics", "ads", "email", "keywords", "orders"], dials: [4, 5, 4, 4, 4],
         tagline: "Every platform claims the launch. Together they claim more revenue than the bank received. Reconcile them and re-plan the budget.",
@@ -191,6 +205,20 @@
         skills: ["ltv-cac", "unit-economics", "channel-mix", "insight-memo"], file: "cases/dm3d.js"
       },
       {
+        id: "dm-3e", track: "dm", level: 3, status: "live", glyph: "✉", title: "The Subject Line That Won", company: "Monsoon Roast",
+        role: "Lifecycle Analyst", minutes: 45, tools: ["abtest"], dials: [3, 3, 3, 3, 4],
+        tagline: "Subject line B won on opens. Before it goes live, find out whether the test can be trusted at all.",
+        proves: "You can catch a broken split, see through inflated opens and protect a guardrail.",
+        skills: ["experiment-design", "sample-ratio", "email-metrics", "hypothesis-testing", "decision-making"], file: "cases/dm3e.js"
+      },
+      {
+        id: "dm-3f", track: "dm", level: 3, status: "live", glyph: "★", title: "Social Proof on the Product Page", company: "Monsoon Roast",
+        role: "Conversion Analyst", minutes: 45, tools: ["abtest"], dials: [3, 3, 3, 3, 4],
+        tagline: "The overall result is flat. One segment is up, another is down. Decide what to ship and to whom.",
+        proves: "You can read a flat result honestly, break it down for a reason and decide on targeting.",
+        skills: ["experiment-design", "segment-effects", "hypothesis-testing", "decision-making"], file: "cases/dm3f.js"
+      },
+      {
         id: "dm-4", track: "dm", level: 4, status: "live", glyph: "❂", title: "The Quarter-End Budget Fight", company: "Monsoon Roast",
         role: "Head of Growth", minutes: 90, tools: ["orders", "analytics", "ads", "email", "keywords", "finance"], dials: [5, 5, 4, 5, 5],
         tagline: "₹7 lakh, three owners, and a finance sheet. Work out the real profit and CAC, then allocate and defend.",
@@ -203,6 +231,13 @@
         tagline: "Paid Social ran for two weeks into a broken landing page. Find what, when and for whom, then cost it.",
         proves: "You can run a post-mortem: time the fault, scope it, cost it and propose prevention.",
         skills: ["anomaly-timing", "incident-response", "funnel-diagnosis", "segmentation", "unit-economics", "exec-recommendation"], file: "cases/dm4b.js"
+      },
+      {
+        id: "dm-4c", track: "dm", level: 4, status: "live", glyph: "📈", title: "Eight Weeks on the Ad Account", company: "Monsoon Roast",
+        role: "Paid Media Lead", minutes: 75, tools: ["adsim"], dials: [4, 4, 4, 4, 5],
+        tagline: "Run the account for eight weeks. The platforms and the store disagree. Find out which lines really work.",
+        proves: "You can run controlled tests inside a live account, see through platform claims and reallocate for profit.",
+        skills: ["paid-media", "budget-allocation", "incrementality", "experiment-design", "insight-memo"], file: "cases/dm4c.js"
       }
     ],
     ds: [
@@ -315,7 +350,7 @@
   };
 
   AH.TOOLS = {
-    analytics: "Web Analytics", ads: "Ads Manager", email: "Email Studio", keywords: "Keyword Explorer", orders: "Store Orders", finance: "Finance Targets", funnel: "Funnel", cohorts: "Cohorts", thread: "Release Thread",
+    analytics: "Web Analytics", ads: "Ads Manager", email: "Email Studio", keywords: "Keyword Explorer", orders: "Store Orders", finance: "Finance Targets", funnel: "Funnel", abtest: "Experiment Lab", adsim: "Ad Account", cohorts: "Cohorts", thread: "Release Thread",
     notebook: "Notebook", files: "Files", warehouse: "Warehouse (SQL)", catalog: "Data Catalog", ticket: "Ticket Thread", monitoring: "Model Monitor", log: "Run Log"
   };
 

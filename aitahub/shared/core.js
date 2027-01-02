@@ -328,6 +328,10 @@
       AH.pins.onChange = (c) => { if (prev) prev(c); if (c === cid) draw(); };
       body.append(list, claim); draw();
       input = { get: () => ({ pins: AH.pins.list(cid).slice(), text: claim.value }), set: (v) => { if (v && v.text) claim.value = v.text; }, lock: (b) => (claim.disabled = b) };
+    } else if (T === "sim") {
+      /* A task checked against what the learner did in a live environment in the workspace. */
+      body.append(el("div", { class: "ah-simnote" }, task.note || "Do this in the workspace on the right, then press Check."));
+      input = { get: () => ({ sim: true }), set: () => {}, lock: () => {} };
     } else if (T === "memo") {
       const ta = el("textarea", { class: "ah-memo", rows: task.rows || 9, placeholder: task.placeholder || "Write your memo here…" });
       const useDec = task.decision && !(opts.level >= 3);
@@ -412,6 +416,10 @@
         if (task.claim) task.claim(ctx).forEach((r) => items.push({ ok: !!r.test(v.text || ""), msg: r.label }));
         const ok = items.every((i) => i.ok);
         return { ok, title: ok ? "The evidence backs the claim" : "The evidence is incomplete", items, msg: ok && task.explain ? EX(task, ctx) : "" };
+      }
+      if (T === "sim") {
+        const items = task.test(ctx), ok = items.every((i) => i.ok);
+        return { ok, title: ok ? "Done" : "Not yet", items, msg: ok && task.explain ? EX(task, ctx) : "" };
       }
       if (T === "memo") {
         const text = v.text || "";
