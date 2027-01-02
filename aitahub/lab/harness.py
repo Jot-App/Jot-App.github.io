@@ -14,6 +14,8 @@ _CON = None
 def setup(data_dir="/data"):
     os.makedirs(data_dir, exist_ok=True)
     os.chdir(data_dir)
+    if data_dir not in sys.path:
+        sys.path.insert(0, data_dir)   # lets cases ship small helper modules (for example a simulator)
 
 
 def post_load():
@@ -136,6 +138,10 @@ def run_cell(sid, code, check_code=None, reset=False):
         _NS[sid] = {"__name__": "__main__"}
         _install(_NS[sid])
     ns = _NS[sid]
+    try:
+        import importlib; importlib.invalidate_caches()
+    except Exception:
+        pass
     _WIDGETS = []
     out, err = io.StringIO(), io.StringIO()
     res = {"display": None, "error": None, "checks": None, "passed": None, "figs": [], "widgets": []}

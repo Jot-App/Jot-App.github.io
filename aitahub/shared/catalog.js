@@ -16,6 +16,10 @@
   };
 
   AH.SKILLS = {
+    "srm-check": { name: "Sample ratio checks", track: "ds" },
+    "peeking-stops": { name: "Peeking and stopping rules", track: "ds" },
+    "novelty-decay": { name: "Novelty effects", track: "ds" },
+    "subgroup-effects": { name: "Subgroup effects", track: "ds" },
     "experiment-design": { name: "Experiment design", track: "dm" },
     "novelty-effects": { name: "Novelty effects", track: "dm" },
     "sample-ratio": { name: "Sample ratio checks", track: "dm" },
@@ -345,6 +349,27 @@
         tagline: "The higher price 'won' on revenue. Look inside: the mix shifted. Standardise, check profit and state the uncertainty.",
         proves: "You can catch a Simpson's paradox and recommend with a defensible interval.",
         skills: ["ab-testing", "groupby-analysis", "confounding", "segmentation", "standardisation", "metrics", "decision-making", "bootstrap", "confidence-intervals", "data-storytelling"], file: "cases/ds4b.js"
+      },
+      {
+        id: "ds-3e", track: "ds", level: 3, status: "live", glyph: "⏱", title: "Peeking at the Experiment", company: "Kirana Express",
+        role: "Data Scientist", minutes: 75, tools: ["notebook", "files", "log"], dials: [3, 4, 3, 4, 4],
+        tagline: "The dashboard called a winner on day 5. Check the split, rebuild the p-value and simulate what peeking does.",
+        proves: "You can catch a broken split, measure the cost of peeking and see a novelty effect fade.",
+        skills: ["ab-testing", "srm-check", "peeking-stops", "novelty-decay", "simulation", "hypothesis-testing", "data-storytelling"], file: "cases/ds3e.js"
+      },
+      {
+        id: "ds-3f", track: "ds", level: 3, status: "live", glyph: "⌗", title: "Forty-Three Segments, Two Winners", company: "Kirana Express",
+        role: "Data Scientist", minutes: 75, tools: ["notebook", "files", "log"], dials: [3, 4, 3, 4, 4],
+        tagline: "A flat test and a table full of significant segments. Separate the real effects from the luck.",
+        proves: "You can correct for multiple comparisons, measure the noise floor by simulation and target honestly.",
+        skills: ["ab-testing", "subgroup-effects", "multiple-comparisons", "simulation", "decision-making", "data-storytelling"], file: "cases/ds3f.js"
+      },
+      {
+        id: "ds-4c", track: "ds", level: 4, status: "live", glyph: "🎰", title: "The Banner Bandit", company: "Kirana Express",
+        role: "Senior Data Scientist", minutes: 90, tools: ["notebook", "files", "log"], dials: [4, 4, 3, 5, 5],
+        tagline: "Write policies that pick the homepage banner while learning, and score them in a live simulator.",
+        proves: "You can build and compare explore-exploit policies, and handle novelty and drift in a simulated season.",
+        skills: ["bandits", "simulation", "non-stationarity", "exploration", "bayesian-thinking", "decision-making", "data-storytelling"], file: "cases/ds4c.js"
       }
     ]
   };

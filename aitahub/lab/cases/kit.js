@@ -20,7 +20,7 @@
       o = Object.assign({}, o, { solution: fullSol });
       const hints = (o.hints || []).concat([solHint(o.solution)]);
       return { id: o.id, type: "code", skills: o.skills, files: o.files, packages: o.packages || [], timeout: o.timeout || 90000,
-        prompt: o.prompt, starter: o.starter, solution: o.solution, hints, explain: o.explain || "",
+        prompt: o.prompt, ask: o.ask, starter: o.starter, solution: o.solution, hints, explain: o.explain || "",
         check: o.ref + "\n" + guard(o.nums) + (o.need ? "need(" + o.need.map((n) => "'" + n + "'").join(", ") + ")\n" : "") + o.body };
     },
     gap(o) {
@@ -37,5 +37,8 @@
         rubric: () => o.rubric.map((r, i) => ({ id: "r" + i, label: r[0], test: (t) => r[1].test(t) })), model: () => "<p><i>" + o.model + "</i></p>" };
     }
   };
+  K.plan = (steps, rules, explain) => ({ id: "p0", type: "plan", skills: ["experiment-thinking"], prompt: "Before you write any code: build your plan.", ask: "Before you write any code, plan the analysis. Pick the steps you would take and put them in order. Leave out the ones that would mislead you.", steps: () => steps, rules: () => rules, explain: () => explain, hints: () => ["Start with checking the data, and end with what you would tell the stakeholder.", "A step that uses a result must come after the step that produces it.", "Drop steps that skip validation or bend the evidence toward a preferred answer."] });
+  K.hypo = (tid, q, hs, explain, skills) => ({ id: tid, type: "hypo", skills: skills || ["decision-making"], prompt: q, ask: q, hypotheses: () => hs.map((h) => ({ id: h[0], text: h[1] })), verdicts: () => { const o = {}; hs.forEach((h) => (o[h[0]] = h[2])); return o; }, explain: () => explain, hints: () => ["Settle each one from what your own results showed, not from instinct.", "“Can't tell yet” fits only when the data genuinely can't decide it.", "Re-read your earlier outputs: most of these are answered there."] });
+  K.S = (id, text) => ({ id, text });
   AH.kit.R = R;
 })();
